@@ -83,3 +83,28 @@ test("tamanhos: preenchimento até múltiplos de 64; limite de 2000 caracteres; 
     await assert.rejects(LE.encrypt(pub, ""), /vazia/);
   }
 });
+test("frase livre: normalizada, marcada no link (byte 2), chave diferente da de 7 palavras", async () => {
+  assert.equal(LE.normFree("  No MEIO do  Caminho\ttinha uma Jabuticaba!  "), "no meio do caminho tinha uma jabuticaba!");
+  assert.equal(LE.normFree("Café com Leite"), LE.normFree("cafe com leite"));
+  const free = "no meio do caminho tinha uma jabuticaba que o ze plantou em 1957";
+  const kF = await LE.master(free, "MARIA SILVA", "free"), kF2 = await LE.master(LE.normFree("No meio do caminho tinha uma JABUTICABA que o Zé plantou em 1957"), "MARIA SILVA", "free");
+  assert.equal(hex(kF), hex(kF2));
+  // a mesma sequência de letras como frase livre e como frase de 7 palavras dá chaves diferentes
+  assert.notEqual(hex(await LE.master(PHRASE, "MARIA SILVA", "free")), hex(await LE.master(PHRASE, "MARIA SILVA")));
+  const kWrong = await LE.master(free + " x", "MARIA SILVA", "free");
+  for (const mode of LE.MODES) {
+    const pub = LE.encodePublic(mode, "MARIA SILVA", LE.keysFor(kF, mode).pk, "free");
+    assert.equal(pub[0], 2);
+    const d = LE.decodePublic(pub); assert.equal(d.kind, "free"); assert.equal(d.mode, mode);
+    const msg = await LE.encrypt(pub, "Oi, Maria");
+    assert.equal(msg[0], 2); assert.equal(LE.decodeMessage(msg).kind, "free");
+    assert.equal(await LE.openWith(kF, msg), "Oi, Maria");
+    await assert.rejects(LE.openWith(kWrong, msg), /frase/);
+    // trocar o byte de tipo invalida a mensagem (impressão digital e AEAD cobrem o cabeçalho)
+    const flipped = msg.slice(); flipped[0] = 1;
+    await assert.rejects(LE.openWith(kF, flipped), /frase|alterada/);
+  }
+  const old = LE.encodePublic("xwing", "ANA", LE.keysFor(await LE.master(PHRASE, "ANA"), "xwing").pk);
+  assert.equal(old[0], 1); assert.equal(LE.decodePublic(old).kind, "words");
+  assert.throws(() => LE.decodePublic(Uint8Array.from([3, 1, 1, 65, ...new Uint8Array(32)])), /formato/);
+});

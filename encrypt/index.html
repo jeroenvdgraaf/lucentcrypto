@@ -98,6 +98,15 @@ label.check input { width: auto; flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
 .chip { font: 600 13px var(--mono); border-radius: 99px; padding: 2px 10px; border: 1px solid var(--ok); background: var(--ok-soft); }
 .chip.bad { border-color: var(--bad); background: var(--bad-soft); }
+.meter { display: grid; gap: 6px; margin-top: 8px; }
+.meter-bar { height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.meter-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: var(--bad); transition: width .2s, background .2s; }
+.meter-bar i.l1 { background: var(--bad); } .meter-bar i.l2 { background: var(--warn); } .meter-bar i.l3, .meter-bar i.l4 { background: var(--ok); }
+.linkbtn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.ideas { padding: 18px 20px; display: grid; gap: 10px; text-align: left; max-height: 85vh; overflow: auto; }
+.ideas ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.ideas p, .ideas li { font-size: 14.5px; }
+.ideas .ex { font-family: var(--mono); font-size: 13px; }
 .linkbox { font: 12px/1.45 var(--mono); overflow-wrap: anywhere; background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 10px; max-height: 140px; overflow: auto; }
 .fp { font: 700 clamp(20px, 4vw, 28px) var(--mono); letter-spacing: .06em; }
 .secret { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 16px; background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
@@ -201,13 +210,20 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
   <h2>2. Sua frase</h2>
   <div id="cNew">
     <div class="words" id="cWords"></div>
-    <div class="row"><button class="btn small" id="cRegen" type="button">Gerar outra frase</button><button class="btn small" id="cHave" type="button">Já tenho uma frase</button></div>
+    <div class="row"><button class="btn small" id="cRegen" type="button">Gerar outra frase</button><button class="btn small" id="cHave" type="button">Já tenho uma frase</button><button class="btn small" id="cOwn" type="button">Escrever minha própria frase</button></div>
     <label class="check"><input type="checkbox" id="cWrote"><span><b>Anotei a frase num lugar seguro.</b> Sem ela, ninguém (nem a LucentCrypto) abre as suas mensagens.</span></label>
   </div>
   <div id="cOld" hidden>
     <label class="f"><span>Digite as 7 palavras <small>bastam as 4 primeiras letras de cada uma; acentos e maiúsculas não importam</small></span><input type="text" id="cPhrase" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
     <div class="chips" id="cChips" aria-live="polite"></div>
     <div class="row"><button class="btn small" id="cBackNew" type="button">Gerar uma frase nova</button></div>
+  </div>
+  <div id="cFree" hidden>
+    <label class="f"><span>Sua frase <small>maiúsculas, acentos e espaços extras não importam</small></span><input type="text" id="cFreeText" maxlength="300" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <div class="meter" aria-live="polite"><div class="meter-bar"><i id="cMeterBar"></i></div><p class="small" id="cMeterText">Comece a escrever.</p><p class="small muted" id="cMeterTips"></p></div>
+    <p class="small"><b>Uma boa ideia:</b> parta de um verso, de uma frase de livro ou de um trecho de música de que você goste, e transforme-a do seu jeito. Assim fica fácil de lembrar, e dá até para dizê-la a alguém de viva voz. <button class="linkbtn" id="cIdeas" type="button">Ideias para transformar uma frase</button></p>
+    <p class="small muted">Atenção: versos, letras e citações famosas sem mudança estão entre as primeiras coisas que quem ataca testa. O medidor não reconhece citações, só estima.</p>
+    <div class="row"><button class="btn small" id="cFreeBack" type="button">Usar uma frase sorteada</button></div>
   </div>
   <p class="small muted">Gostaria de guardar a frase com mais segurança? Divida-a entre pessoas de confiança com o <a href="/segredo/">Lucent Segredo</a>.</p>
 
@@ -269,7 +285,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <p class="small muted">Mensagem para</p>
     <p class="who" id="oWho"></p>
     <p class="small" id="oMode"></p>
-    <label class="f"><span>Sua frase <small>bastam as 4 primeiras letras de cada palavra</small></span><input type="text" id="oPhrase" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label class="f"><span>Sua frase <small id="oHint">bastam as 4 primeiras letras de cada palavra</small></span><input type="text" id="oPhrase" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
     <div class="chips" id="oChips" aria-live="polite"></div>
     <div class="row"><button class="btn primary" id="oGo" type="button">Abrir</button><span class="small muted" id="oBusy" role="status"></span></div>
     <div class="msg bad" id="oErr" hidden role="alert"></div>
@@ -285,7 +301,7 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
   <ul>
     <li><b>Só a frase abre.</b> Ninguém mais lê a mensagem, nem a LucentCrypto, que nunca vê nada: não há servidor.</li>
     <li><b>Computadores quânticos:</b> no modo clássico, um computador quântico do futuro poderia ler as mensagens de hoje. O pós-quântico foi feito para resistir. O híbrido continua seguro enquanto qualquer um dos dois resistir.</li>
-    <li><b>A frase é tudo.</b> Quem tem o link público pode tentar adivinhar a frase, para sempre e sem limite de tentativas. Por isso a página sorteia a frase (77 bits) e cada tentativa custa uma derivação lenta (Argon2id). Uma frase inventada por você não seria segura.</li>
+    <li><b>A frase é tudo.</b> Quem tem o link público pode tentar adivinhar a frase, para sempre e sem limite de tentativas. Por isso a página sorteia a frase (77 bits), e cada tentativa custa uma derivação lenta (Argon2id). Se preferir escrever a sua, o medidor estima quanto tempo levaria para adivinhá-la; uma frase famosa sem mudança é fraca.</li>
     <li><b>Remetente desconhecido.</b> Quem recebe não sabe quem cifrou. Não há assinaturas.</li>
     <li><b>Links podem ser falsificados.</b> Alguém pode publicar um link em nome de outra pessoa. A defesa é a impressão digital, conferida por outro meio.</li>
     <li><b>Não protege:</b> vírus no aparelho; alguém olhando a frase ser digitada; arquivos (só texto, até 2000 caracteres).</li>
@@ -312,6 +328,21 @@ footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
     <div class="qrbox" id="qrBox"></div>
     <p class="small muted" id="qrNote"></p>
     <button class="btn primary" id="qrClose" type="button">Fechar</button>
+  </div>
+</dialog>
+<dialog id="ideasDlg" aria-labelledby="ideasTitle">
+  <div class="ideas">
+    <h2 id="ideasTitle">Como transformar uma frase</h2>
+    <p>Parta de algo que você lembra bem: um verso, uma frase de livro, um trecho de música. Depois faça mudanças que só você faria. O que mais conta são as mudanças pessoais; truques mecânicos ajudam pouco, porque quem ataca também os conhece.</p>
+    <ol>
+      <li><b>Troque uma palavra por outra sua.</b><br><span class="ex">no meio do caminho tinha uma pedra → no meio do caminho tinha uma jabuticaba</span></li>
+      <li><b>Acrescente um detalhe que só você sabe:</b> um lugar, um apelido, um número que não seja uma data conhecida.<br><span class="ex">… tinha uma jabuticaba que o Zé plantou em 1957</span></li>
+      <li><b>Junte trechos de duas obras diferentes,</b> ou de uma obra e de um ditado da sua família.</li>
+      <li><b>Escreva uma palavra em outra língua, ou com um erro de propósito.</b><br><span class="ex">caminho → camyno</span></li>
+      <li><b>Truques mecânicos,</b> como pôr o número de letras depois de cada palavra (<span class="ex">no2 meio4 do2 caminho7</span>) ou escrever palavras de trás para frente (<span class="ex">ohnimac</span>), ajudam pouco sozinhos. Combine-os com uma das mudanças acima.</li>
+    </ol>
+    <p class="small muted">Maiúsculas e acentos não contam: a frase é lida sem eles. Dá para dizer a frase a alguém de viva voz, por exemplo para que essa pessoa também possa abrir as mensagens; mas quem conhece a frase lê tudo, para sempre.</p>
+    <button class="btn primary" id="ideasClose" type="button">Fechar</button>
   </div>
 </dialog>
 
@@ -2399,6 +2430,9 @@ const LE = (() => {
     return { words, ok, canonical: ok ? words.map((x) => x.word).join(" ") : null };
   }
   function newPhrase() { const r = new Uint16Array(PHRASE_WORDS); crypto.getRandomValues(r); return Array.from(r, (v) => wordlist[v & 2047]); }
+  // Frase livre (seção 2): sem acentos, minúsculas, espaços juntados. Algarismos e pontuação ficam.
+  const normFree = (text) => fold(text).replace(/\s+/g, " ").trim();
+  const KIND = { words: 1, free: 2 }, KINDS = { 1: "words", 2: "free" }; // primeiro byte dos links
 
   // ---- identificador (seção 2)
   function normId(raw) {
@@ -2412,9 +2446,11 @@ const LE = (() => {
   }
 
   // ---- derivação (seção 3): Argon2id uma vez, depois uma semente por modo
-  async function master(canonical, id) {
+  async function master(canonical, id, kind = "words") {
     const salt = sha256(cat(te.encode(VERSION + "/salt"), new Uint8Array([0]), te.encode(id)));
-    return argon2id({ password: canonical, salt, parallelism: 1, iterations: 3, memorySize: 65536, hashLength: 32, outputType: "binary" });
+    // Uma frase livre leva um prefixo próprio, para nunca dar a mesma chave que uma frase de 7 palavras.
+    const password = kind === "free" ? cat(te.encode(VERSION + "/free"), new Uint8Array([0]), te.encode(canonical)) : canonical;
+    return argon2id({ password, salt, parallelism: 1, iterations: 3, memorySize: 65536, hashLength: 32, outputType: "binary" });
   }
   function keysFor(k, mode) {
     const seed = hmac(sha256, k, te.encode(VERSION + "/" + mode));
@@ -2424,20 +2460,20 @@ const LE = (() => {
   }
 
   // ---- formatos (seção 4)
-  function encodePublic(mode, id, pk) { const ib = te.encode(id); return cat(new Uint8Array([1, MODE_ID[mode], ib.length]), ib, pk); }
+  function encodePublic(mode, id, pk, kind = "words") { const ib = te.encode(id); return cat(new Uint8Array([KIND[kind], MODE_ID[mode], ib.length]), ib, pk); }
   function decodePublic(b) {
-    if (b.length < 4 || b[0] !== 1 || !MODES[b[1] - 1]) throw new Error("formato");
+    if (b.length < 4 || !KINDS[b[0]] || !MODES[b[1] - 1]) throw new Error("formato");
     const mode = MODES[b[1] - 1], il = b[2], id = new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(3, 3 + il)), pk = b.subarray(3 + il);
     if (!il || pk.length !== PK_LEN[mode]) throw new Error("formato");
-    return { mode, id, pk };
+    return { mode, id, pk, kind: KINDS[b[0]] };
   }
   const fp10 = (pubBytes) => sha256(pubBytes).subarray(0, 10);
   const fingerprint = (pubBytes) => crock(fp10(pubBytes));
   function decodeMessage(b) {
-    if (b.length < 4 || b[0] !== 1 || !MODES[b[1] - 1]) throw new Error("formato");
+    if (b.length < 4 || !KINDS[b[0]] || !MODES[b[1] - 1]) throw new Error("formato");
     const mode = MODES[b[1] - 1], il = b[2], idEnd = 3 + il, fpEnd = idEnd + 10, ctEnd = fpEnd + CT_LEN[mode];
     if (!il || b.length < ctEnd + 64 + 16) throw new Error("formato");
-    return { mode, id: new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(3, idEnd)), fp: b.subarray(idEnd, fpEnd), kemct: b.subarray(fpEnd, ctEnd), header: b.subarray(0, ctEnd), aead: b.subarray(ctEnd) };
+    return { mode, kind: KINDS[b[0]], id: new TextDecoder("utf-8", { fatal: true }).decode(b.subarray(3, idEnd)), fp: b.subarray(idEnd, fpEnd), kemct: b.subarray(fpEnd, ctEnd), header: b.subarray(0, ctEnd), aead: b.subarray(ctEnd) };
   }
   async function aeadKey(ss, header, usage) {
     const okm = hkdf(sha256, ss, new Uint8Array(0), cat(te.encode(VERSION + "/aead"), sha256(header)), 44);
@@ -2454,7 +2490,7 @@ const LE = (() => {
     let kemct, ss;
     if (mode === "x25519") { const e = rand(32), E = x25519.getPublicKey(e); ss = sha256(cat(te.encode(VERSION + "/x25519"), x25519.getSharedSecret(e, pk), E, pk)); kemct = E; }
     else { const r = (mode === "mlkem768" ? ml_kem768 : xwing).encapsulate(pk); kemct = r.cipherText; ss = r.sharedSecret; }
-    const ib = te.encode(id), header = cat(new Uint8Array([1, MODE_ID[mode], ib.length]), ib, fp10(pubBytes), kemct);
+    const ib = te.encode(id), header = cat(new Uint8Array([pubBytes[0], MODE_ID[mode], ib.length]), ib, fp10(pubBytes), kemct);
     const padded = Math.ceil((2 + tb.length) / 64) * 64, pt = rand(padded); pt[0] = tb.length >> 8; pt[1] = tb.length & 255; pt.set(tb, 2);
     const { key, iv } = await aeadKey(ss, header, "encrypt");
     return cat(header, new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: header }, key, pt)));
@@ -2462,7 +2498,7 @@ const LE = (() => {
   // Abre com a chave já derivada (k = master(...)): lança "frase" ou "alterada".
   async function openWith(k, msgBytes) {
     const m = decodeMessage(msgBytes), keys = keysFor(k, m.mode);
-    if (!eq(fp10(encodePublic(m.mode, m.id, keys.pk)), m.fp)) throw new Error("frase");
+    if (!eq(fp10(encodePublic(m.mode, m.id, keys.pk, m.kind)), m.fp)) throw new Error("frase");
     let ss;
     try {
       if (m.mode === "x25519") ss = sha256(cat(te.encode(VERSION + "/x25519"), x25519.getSharedSecret(keys.sk, m.kemct), m.kemct, keys.pk));
@@ -2480,7 +2516,7 @@ const LE = (() => {
     const il = te.encode(id || "MARIA SILVA").length;
     return Object.fromEntries(MODES.map((m) => [m, { pub: b64len(3 + il + PK_LEN[m]), msg: b64len(3 + il + 10 + CT_LEN[m] + Math.ceil((2 + textBytes) / 64) * 64 + 16) }]));
   };
-  return { VERSION, MODES, MAX_CHARS, MAX_BYTES, wordlist, parsePhrase, newPhrase, normId, master, keysFor, encodePublic, decodePublic, fingerprint, decodeMessage, encrypt, openWith, sizes, b64u, unb64u, crock };
+  return { VERSION, MODES, MAX_CHARS, MAX_BYTES, wordlist, parsePhrase, newPhrase, normFree, normId, master, keysFor, encodePublic, decodePublic, fingerprint, decodeMessage, encrypt, openWith, sizes, b64u, unb64u, crock };
 })();
 // ENCRYPT-CORE-END
 </script>
@@ -2544,7 +2580,7 @@ const LE = (() => {
   const err = (id, t) => { $(id).hidden = !t; $(id).textContent = t || ""; };
 
   // ================= Criar =================
-  let phrase = LE.newPhrase(), haveOwn = false;
+  let phrase = LE.newPhrase(), haveOwn = false, freeOwn = false;
   const curMode = () => document.querySelector('input[name="cMode"]:checked').value;
   const renderWords = () => { $("cWords").innerHTML = phrase.map((w, i) => `<div class="word"><small>${i + 1}</small>${esc(w)}</div>`).join(""); };
   const renderCreateCmp = () => {
@@ -2554,32 +2590,90 @@ const LE = (() => {
     $("cCmp").querySelector("tr").cells[2].textContent = "link público, caracteres";
   };
   renderWords(); renderCreateCmp();
-  $("cId").addEventListener("input", () => { renderCreateCmp(); $("cOut").hidden = true; });
+  $("cId").addEventListener("input", () => { renderCreateCmp(); $("cOut").hidden = true; if (freeOwn) rateFree(); });
   document.querySelectorAll('input[name="cMode"]').forEach((r) => r.addEventListener("change", () => { renderCreateCmp(); $("cOut").hidden = true; }));
   $("cRegen").addEventListener("click", () => { phrase = LE.newPhrase(); renderWords(); $("cWrote").checked = false; $("cOut").hidden = true; });
   $("cHave").addEventListener("click", () => { haveOwn = true; $("cNew").hidden = true; $("cOld").hidden = false; $("cOut").hidden = true; $("cPhrase").focus(); });
   $("cBackNew").addEventListener("click", () => { haveOwn = false; $("cNew").hidden = false; $("cOld").hidden = true; $("cOut").hidden = true; });
+
+  // ---- frase livre, com medidor de força (seção 2). O medidor (zxcvbn, ~2 MB) só carrega quando alguém escolhe esta opção.
+  const LANG = document.documentElement.lang.startsWith("en") ? "en" : "pt";
+  const RATE_LOG10 = 6; // tentativas por segundo de quem ataca: ~1.000 placas de vídeo, já com o Argon2id de 64 MiB
+  const LEVELS = [[10, 1, "Fraca"], [14, 2, "Razoável"], [17, 3, "Boa"], [Infinity, 4, "Forte"]];
+  let meter = null, meterLoading = null, lastEst = null;
+  function loadMeter() {
+    if (meter || meterLoading) return meterLoading;
+    $("cMeterText").textContent = "Carregando o medidor de força…";
+    meterLoading = new Promise((res) => {
+      const sc = document.createElement("script");
+      sc.src = (location.protocol === "file:" ? "https://lucentcrypto.org" : "") + "/encrypt/zxcvbn.js";
+      sc.onload = () => { meter = window.LEZX; res(meter); rateFree(); };
+      sc.onerror = () => { meterLoading = null; $("cMeterText").textContent = "Não foi possível carregar o medidor de força. Confira a conexão e tente de novo."; res(null); };
+      document.head.append(sc);
+    });
+    return meterLoading;
+  }
+  function crackTime(log10) {
+    const sec = Math.pow(10, log10 - RATE_LOG10), yr = sec / 31557600;
+    const n = (x) => { const r = x < 10 ? Math.round(x) : Number(x.toPrecision(1)); return r.toLocaleString("pt-BR"); };
+    if (sec < 60) return "menos de um minuto";
+    if (sec < 3600) return "cerca de " + n(sec / 60) + " minutos";
+    if (sec < 86400) return "cerca de " + n(sec / 3600) + " horas";
+    if (yr < 1) return "cerca de " + n(sec / 86400) + " dias";
+    if (yr < 1e4) return "cerca de " + n(yr) + " anos";
+    if (yr < 1e6) return "cerca de " + n(yr / 1e3) + " mil anos";
+    if (yr < 1e9) return "cerca de " + n(yr / 1e6) + " milhões de anos";
+    if (yr < 1.4e10) return "cerca de " + n(yr / 1e9) + " bilhões de anos";
+    return "mais do que a idade do universo";
+  }
+  function rateFree() {
+    const canonical = LE.normFree($("cFreeText").value);
+    lastEst = null;
+    if (!canonical) { $("cMeterBar").style.width = "0"; $("cMeterText").textContent = "Comece a escrever."; $("cMeterTips").textContent = ""; return; }
+    if (!meter) return;
+    const id = LE.normId($("cId").value), inputs = id ? id.value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean) : [];
+    const e = meter.estimate(canonical, inputs.concat(["lucent", "encrypt", "lucentcrypto"]), LANG);
+    const [, lv, name] = LEVELS.find(([max]) => e.log10 < max);
+    lastEst = { canonical, log10: e.log10, level: lv };
+    const bar = $("cMeterBar"); bar.className = "l" + lv; bar.style.width = Math.max(4, Math.min(100, (e.log10 / 23) * 100)) + "%";
+    $("cMeterText").innerHTML = "<b>" + name + "</b> · quem ataca levaria " + esc(crackTime(e.log10)) + " para adivinhá-la." + (lv === 1 ? " Fraca demais para criar a chave." : lv === 2 ? " Dá para usar, mas é arriscado." : "");
+    const fb = e.feedback || {}, tips = [fb.warning, ...(fb.suggestions || [])].filter(Boolean);
+    $("cMeterTips").textContent = tips.join(" ") || "Estimativa para quem tem cerca de mil placas de vídeo, já contando a derivação lenta. As 7 palavras sorteadas chegam a 10²³ tentativas.";
+  }
+  const toFree = (on) => { freeOwn = on; haveOwn = false; $("cFree").hidden = !on; $("cNew").hidden = on; $("cOld").hidden = true; $("cOut").hidden = true; if (on) { loadMeter(); $("cFreeText").focus(); } };
+  $("cOwn").addEventListener("click", () => toFree(true));
+  $("cFreeBack").addEventListener("click", () => toFree(false));
+  $("cFreeText").addEventListener("input", () => { rateFree(); $("cOut").hidden = true; });
+  $("cIdeas").addEventListener("click", () => $("ideasDlg").showModal());
+  $("ideasClose").addEventListener("click", () => $("ideasDlg").close());
   $("cPhrase").addEventListener("input", () => { chips($("cChips"), LE.parsePhrase($("cPhrase").value)); $("cOut").hidden = true; });
-  let cache = null; // { canonical, id, k } — a derivação lenta só se repete se a frase ou o identificador mudarem
-  async function masterFor(canonical, id, busyEl) {
-    if (cache && cache.canonical === canonical && cache.id === id) return cache.k;
+  let cache = null; // { canonical, id, kind, k } — a derivação lenta só se repete se a frase ou o identificador mudarem
+  async function masterFor(canonical, id, busyEl, kind = "words") {
+    if (cache && cache.canonical === canonical && cache.id === id && cache.kind === kind) return cache.k;
     busyEl.textContent = "Derivando a chave… isto leva alguns segundos de propósito, para dificultar quem tente adivinhar a frase.";
     await new Promise((r) => setTimeout(r, 30));
-    const t0 = performance.now(), k = await LE.master(canonical, id);
+    const t0 = performance.now(), k = await LE.master(canonical, id, kind);
     busyEl.textContent = "Chave derivada em " + ((performance.now() - t0) / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " s.";
-    cache = { canonical, id, k }; return k;
+    cache = { canonical, id, kind, k }; return k;
   }
   $("cGo").addEventListener("click", async () => {
     err("cErr", "");
     const id = LE.normId($("cId").value);
     if (!id) { $("cId").focus(); return err("cErr", "Digite o seu identificador: nome, celular ou e-mail (até 128 bytes)."); }
-    let canonical;
-    if (haveOwn) { const p = LE.parsePhrase($("cPhrase").value); if (!p.ok) { $("cPhrase").focus(); return err("cErr", "A frase precisa de 7 palavras da lista."); } canonical = p.canonical; }
+    let canonical, kind = "words";
+    if (freeOwn) {
+      if (!LE.normFree($("cFreeText").value)) { $("cFreeText").focus(); return err("cErr", "Escreva a sua frase."); }
+      if (!meter) { await loadMeter(); if (!meter) return err("cErr", "Sem o medidor de força não dá para conferir a frase. Confira a conexão e tente de novo."); }
+      rateFree();
+      if (lastEst.level === 1) { $("cFreeText").focus(); return err("cErr", "Esta frase é fraca demais: seria adivinhada depressa. Transforme-a mais (veja as ideias acima) ou use uma frase sorteada."); }
+      canonical = lastEst.canonical; kind = "free";
+    }
+    else if (haveOwn) { const p = LE.parsePhrase($("cPhrase").value); if (!p.ok) { $("cPhrase").focus(); return err("cErr", "A frase precisa de 7 palavras da lista."); } canonical = p.canonical; }
     else { if (!$("cWrote").checked) return err("cErr", "Primeiro anote a frase e marque “Anotei a frase num lugar seguro”."); canonical = phrase.join(" "); }
     $("cGo").disabled = true;
     try {
-      const mode = curMode(), k = await masterFor(canonical, id.value, $("cBusy")), keys = LE.keysFor(k, mode);
-      const pub = LE.encodePublic(mode, id.value, keys.pk), link = BASE + "#k=" + LE.b64u(pub);
+      const mode = curMode(), k = await masterFor(canonical, id.value, $("cBusy"), kind), keys = LE.keysFor(k, mode);
+      const pub = LE.encodePublic(mode, id.value, keys.pk, kind), link = BASE + "#k=" + LE.b64u(pub);
       $("cLink").textContent = link; $("cFp").textContent = LE.fingerprint(pub);
       shareRow($("cShare"), link, "Meu link público (Lucent Encrypt)", "Para me mandar uma mensagem cifrada, use este link (" + MODE_NAME[mode] + "). Impressão digital: " + LE.fingerprint(pub) + ".", "Seu link público");
       $("cOut").hidden = false; $("cOut").scrollIntoView({ block: "start", behavior: "smooth" });
@@ -2619,26 +2713,35 @@ const LE = (() => {
   });
 
   // ================= Abrir =================
-  let incoming = null;
+  let incoming = null, incomingKind = "words";
   function setMessage(text) {
     const m = String(text).match(/#?m=([A-Za-z0-9_-]+)/);
     try {
       if (!m) throw new Error();
       const bytes = LE.unb64u(m[1]), d = LE.decodeMessage(bytes);
-      incoming = bytes;
+      incoming = bytes; incomingKind = d.kind;
+      $("oHint").textContent = d.kind === "free" ? "a frase que você escreveu; maiúsculas, acentos e espaços extras não importam" : "bastam as 4 primeiras letras de cada palavra";
+      $("oChips").innerHTML = "";
       $("oWho").textContent = d.id; $("oMode").textContent = MODE_NAME[d.mode];
       $("oPaste").hidden = true; $("oFor").hidden = false; err("oMsgErr", ""); return true;
     } catch { incoming = null; if (String(text).trim()) err("oMsgErr", "Este não parece um link de mensagem do Lucent Encrypt (ele começa com …/encrypt/#m=), ou está incompleto."); return false; }
   }
   $("oMsg").addEventListener("input", () => setMessage($("oMsg").value));
-  $("oPhrase").addEventListener("input", () => { chips($("oChips"), LE.parsePhrase($("oPhrase").value)); err("oErr", ""); });
+  $("oPhrase").addEventListener("input", () => { if (incomingKind === "words") chips($("oChips"), LE.parsePhrase($("oPhrase").value)); err("oErr", ""); });
   $("oGo").addEventListener("click", async () => {
     err("oErr", ""); $("oOut").hidden = true;
-    const p = LE.parsePhrase($("oPhrase").value);
-    if (!p.ok) { $("oPhrase").focus(); return err("oErr", p.words.some((w) => !w.word) ? "Há palavras que não estão na lista (em vermelho acima)." : "A frase precisa de 7 palavras."); }
+    let canonical;
+    if (incomingKind === "free") {
+      canonical = LE.normFree($("oPhrase").value);
+      if (!canonical) { $("oPhrase").focus(); return err("oErr", "Digite a sua frase."); }
+    } else {
+      const p = LE.parsePhrase($("oPhrase").value);
+      if (!p.ok) { $("oPhrase").focus(); return err("oErr", p.words.some((w) => !w.word) ? "Há palavras que não estão na lista (em vermelho acima)." : "A frase precisa de 7 palavras."); }
+      canonical = p.canonical;
+    }
     $("oGo").disabled = true;
     try {
-      const d = LE.decodeMessage(incoming), k = await masterFor(p.canonical, d.id, $("oBusy"));
+      const d = LE.decodeMessage(incoming), k = await masterFor(canonical, d.id, $("oBusy"), incomingKind);
       $("oText").textContent = await LE.openWith(k, incoming); $("oOut").hidden = false; $("oHide").textContent = "Esconder";
     } catch (e) { err("oErr", e.message === "frase" ? "Frase errada." : e.message === "alterada" ? "A mensagem foi alterada ou está incompleta." : "Não foi possível abrir: " + e.message); }
     $("oGo").disabled = false;

@@ -18,7 +18,7 @@ for l in pt es nl; do mkdir -p "$OUT/$l" && cp "site/$l/index.html" "$OUT/$l/ind
 mkdir -p "$OUT/embaralhamento" && cp embaralhamento/index.html "$OUT/embaralhamento/index.html"
 mkdir -p "$OUT/cruzamento" && cp cruzamento/index.html cruzamento/core.mjs "$OUT/cruzamento/"
 mkdir -p "$OUT/segredo" && cp segredo/index.html "$OUT/segredo/index.html"
-mkdir -p "$OUT/encrypt" && cp encrypt/index.html "$OUT/encrypt/index.html"
+mkdir -p "$OUT/encrypt" && cp encrypt/index.html "$OUT/encrypt/index.html" && cp encrypt/zxcvbn.js "$OUT/encrypt/zxcvbn.js"
 mkdir -p "$OUT/votacao/vendor" && cp votacao/index.html votacao/core.mjs votacao/verifica.mjs "$OUT/votacao/" && cp votacao/vendor/noble.mjs "$OUT/votacao/vendor/"
 mkdir -p "$OUT/en/votacao" && cp en/votacao/index.html "$OUT/en/votacao/index.html"
 mkdir -p "$OUT/en/sorteios" && cp en/sorteios/index.html "$OUT/en/sorteios/index.html"

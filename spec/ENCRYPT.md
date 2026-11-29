@@ -10,7 +10,7 @@ No server is involved: everything runs in one self-contained page and travels in
 
 | Tab | What happens |
 |---|---|
-| *Criar minha chave* | Enter the identifier; *Gerar frase* (or *Já tenho uma frase*); choose the mode; the page derives the key and shows the public link, its fingerprint, and *Copiar*, *QR*, *Enviar pelo WhatsApp*, *Enviar por e-mail*. |
+| *Criar minha chave* | Enter the identifier; *Gerar frase* (or *Já tenho uma frase*, or *Escrever minha própria frase*); choose the mode; the page derives the key and shows the public link, its fingerprint, and *Copiar*, *QR*, *Enviar pelo WhatsApp*, *Enviar por e-mail*. |
 | *Cifrar para alguém* | Opening a public link (`#k=…`) lands here: *Cifrar para MARIA SILVA · modo híbrido · 7K3M-QX9R-2HDA-W5TB*. Type the message (at most 2,000 characters); *Cifrar*; the encrypted link (`#m=…`) with *Copiar*, *Enviar pelo WhatsApp*, *Enviar por e-mail*. |
 | *Abrir* | Opening an encrypted link lands here: *Mensagem para MARIA SILVA · modo híbrido*. Type the phrase; *Abrir*; the text. |
 
@@ -30,6 +30,21 @@ No server is involved: everything runs in one self-contained page and travels in
 - **No checksum.** There is no check word and no stored hash of the phrase. A fast check would let an attacker discard wrong guesses without paying for the slow derivation of section 3.
 - **Canonical phrase:** the 7 full list words, lowercase, joined by single spaces.
 
+**Free phrase** (added 29 November 2026, as a second kind beside the 7 words; existing links are unchanged).
+- *Escrever minha própria frase* accepts any text. Canonical form `normFree`: NFKD, combining marks removed, lowercase, runs of whitespace become one space, trimmed. It must not be empty.
+- **Strength meter.** As the person types, the page estimates the number of guesses `G` an attacker needs and shows a bar, a level and a time at 10⁶ guesses per second (about a thousand graphics cards, already paying for the Argon2id of section 3):
+
+  | log₁₀ G | Level | Effect |
+  |---|---|---|
+  | < 10 | *Fraca* | *Criar* refuses the phrase |
+  | 10–14 | *Razoável* | allowed, with *Dá para usar, mas é arriscado* |
+  | 14–17 | *Boa* | allowed |
+  | ≥ 17 | *Forte* | allowed |
+
+- **Estimate.** `G` is the minimum of two estimates. (a) zxcvbn-ts 4.3.0 with its common, Portuguese and English dictionaries, given the identifier as a user input. (b) A word model, because zxcvbn alone rates a famous line as strong: each token found in the dictionaries counts 0.5 · log₁₀(rank), on the assumption that an attacker tries quotations and common sentences, not independent words; a known word followed by its own length (`caminho7`) or written backwards adds 0.3; any other token counts its own zxcvbn estimate, at most 12. So unchanged quotations and mechanical tricks alone come out *Fraca*, and personal changes (a swapped word, a private detail, a deliberate misspelling) raise the score. The meter cannot recognize quotations; the page says so.
+- **Suggestions.** The page suggests starting from a line of a poem, book or song, which is easy to remember and to say aloud, and changing it personally. A dialog, *Ideias para transformar uma frase*, lists: swap a word; add a detail only you know; join two works; use another language or a deliberate misspelling; mechanical tricks (word lengths, reversed words) help little alone.
+- The meter is not part of the format: two pages with different meters derive the same key from the same free phrase.
+
 **Identifier** (it becomes the salt). It is normalized, and the page shows the result (*identificador: 5531999990000*):
 - **E-mail** (contains `@`): spaces removed, lowercase.
 - **Phone** (only digits, spaces and `+ ( ) - .`, with 10 or more digits): digits only. A number written with a leading `+` already carries its country code and is kept as is; otherwise `55` (Brazil) is prepended when 10 or 11 digits are given. (The `+` rule was added on 21 November 2026, before any keys were in use, so the version stays LucentEncrypt/1.)
@@ -42,7 +57,9 @@ The identifier appears in the public link and in every encrypted link. The page 
 
 ```
 salt  = SHA-256("LucentEncrypt/1/salt" ‖ 0x00 ‖ identifier)
-k     = Argon2id(password = canonical phrase, salt, m = 65,536 KiB (64 MiB), t = 3, p = 1, length 32)
+password = canonical phrase                                     (7 words)
+         "LucentEncrypt/1/free" ‖ 0x00 ‖ normFree(phrase)            (free phrase)
+k     = Argon2id(password, salt, m = 65,536 KiB (64 MiB), t = 3, p = 1, length 32)
 seed  = HMAC-SHA-256(k, "LucentEncrypt/1/" ‖ mode)        mode ∈ {"x25519", "mlkem768", "xwing"}
 ```
 
@@ -50,18 +67,18 @@ seed  = HMAC-SHA-256(k, "LucentEncrypt/1/" ‖ mode)        mode ∈ {"x25519", 
 - **mlkem768:** `(d, z) = SHA-512(seed)` split into two 32-byte halves; `(pk, sk) = ML-KEM-768.KeyGen_internal(d, z)` (FIPS 203). `pk` is 1,184 bytes.
 - **xwing:** `(pk, sk) = X-Wing.DeriveKeyPair(seed)` per draft-connolly-cfrg-xwing-kem (ML-KEM-768 + X25519). `pk` is 1,216 bytes.
 
-Each mode has its own seed, so the three keys are unrelated even though they come from the same phrase.
+The prefix keeps a free phrase from ever giving the same key as a 7-word phrase with the same text. Each mode has its own seed, so the three keys are unrelated even though they come from the same phrase.
 
 Argon2id runs in WebAssembly (hash-wasm, MIT), built into the page, so it works offline. The target is 2–3 s on a mid-range phone. The page shows a progress line while it runs (*Derivando a chave… isto leva alguns segundos de propósito*).
 
 ## 4. Formats (MUST)
 
-All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.org/encrypt/`. Lengths are big-endian.
+All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.org/encrypt/`. Lengths are big-endian. The first byte was the version (0x01); it now also tells how the phrase is read, so 0x01 means *7 words* and 0x02 *free phrase*, both under LucentEncrypt/1. It is covered by the fingerprint and the AEAD header, so changing it makes *Frase errada* or *A mensagem foi alterada*. *Abrir* reads it and shows either the word input or a free text input.
 
 **Public link `#k=`:**
 
 ```
-0x01 (version) · mode (1 = x25519, 2 = mlkem768, 3 = xwing) · len(identifier) (1 byte) · identifier (UTF-8) · pk
+kind (1 = 7 words, 2 = free phrase) · mode (1 = x25519, 2 = mlkem768, 3 = xwing) · len(identifier) (1 byte) · identifier (UTF-8) · pk
 ```
 
 - **Fingerprint:** the first 80 bits of SHA-256 of the whole binary above, in Crockford Base32, uppercase, in four groups of four: `7K3M-QX9R-2HDA-W5TB`.
@@ -71,7 +88,7 @@ All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.or
 **Encrypted link `#m=`:**
 
 ```
-0x01 · mode · len(identifier) · identifier · fingerprint (10 bytes, as above) · kem-ct · aead-ct
+kind · mode · len(identifier) · identifier · fingerprint (10 bytes, as above) · kem-ct · aead-ct
 ```
 
 - **kem-ct:**
@@ -85,7 +102,7 @@ All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.or
 ## 5. Opening, and the error messages
 
 1. **Format.** Decode, check the version and mode, and read the identifier and fingerprint.
-2. **Phrase.** Run the instant checks of section 2.
+2. **Phrase.** Run the instant checks of section 2 (7 words), or `normFree` (free phrase).
 3. **Derive and compare.** Derive the key (section 3) and recompute the recipient's fingerprint from the identifier and the derived `pk`.
    - Different: *Frase errada.* There is no hint about which word is wrong.
    - The public key is public anyway, so this comparison gives an attacker nothing they don't already have, and every test still costs a full Argon2id.
@@ -102,7 +119,7 @@ All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.or
   - xwing: stays secure as long as either part holds. This is the recommended mode, the default on *Criar*.
 - **The phrase is everything.**
   - Lose it and the messages can never be opened.
-  - Anyone holding the public link can try to guess it, forever and offline. 77 random bits and a slow derivation make that impractical. A phrase the person chose themself would not be safe, which is why the page generates it.
+  - Anyone holding the public link can try to guess it, forever and offline. 77 random bits and a slow derivation make that impractical. A phrase the person writes is only as safe as the meter says: a famous line left unchanged is weak, which is why the page generates the phrase by default.
 - **Sender unknown.** The recipient learns nothing about who encrypted a message. There are no signatures.
 - **Public links can be faked.** Someone can publish a link in another person's name; the fingerprint, checked through another channel, is the defence.
 - **Visible identifier:** the identifier (name, phone or e-mail) can be read in every link.
@@ -120,6 +137,7 @@ All binary, sent as base64url (no padding) after `#` in `https://lucentcrypto.or
   - the Portuguese BIP39 word list. Its source and license go in the footer, with no other reference.
 
   These add about 150 KB. No external requests, so the page works when saved and offline.
+- **Meter:** `/encrypt/zxcvbn.js` (about 2.3 MB: zxcvbn-ts and its dictionaries, plus the word model), loaded only when someone picks *Escrever minha própria frase*. A saved page fetches it from `https://lucentcrypto.org`; without it a free phrase cannot be created, but it can still be opened. Source and build: `tools/zxcvbn/` (`build.sh` pins the versions).
 - **Site integration:** a card on the home page, the sitemap, and an og image.
 - **Tests (Node):**
   - phrase parsing and four-letter completion; identifier normalization; Argon2id with fixed vectors;
