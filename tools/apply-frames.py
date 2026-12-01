@@ -12,42 +12,44 @@ LAB=[("encrypt/index.html","/encrypt/","Encrypt"),("segredo/index.html","/segred
 LAB_DESC={"/encrypt/":"Cifra clássica e pós-quântica, lado a lado.","/segredo/":"Divida um segredo entre pessoas de confiança.","/amigo-oculto/":"Cada um recebe o seu amigo pelo próprio link."}
 SOL=[("votacao/index.html","votacao","Votação",["Eleições com até 10.000 eleitores","Autenticação conforme o estatuto","Ata"],"Conte como é a sua eleição. Respondemos com uma proposta.","Votação segura"),
      ("LucentSorteios.html","sorteios","Sorteios",["Seleções públicas e amostras para auditoria","Carimbo do tempo ICP-Brasil, com valor jurídico","Ata"],"Conte o que precisa ser sorteado, e para quem. Respondemos com uma proposta.","Orçamento: sorteio verificável"),
-     ("embaralhamento/index.html","conformidade","Conformidade",["Publicação verificável de dados salariais","Cruzar listas sem revelar quem está nelas (PSI)","Cadeia de custódia de documentos e evidências"],"Conte o que você precisa provar, e para quem. Conversamos sobre um piloto.","Piloto: conformidade sem exposição")]
+     ("embaralhamento/index.html","conformidade","Conformidade",["Publicação verificável de dados salariais","Cruzar listas sem revelar quem está nelas (PSI)","Cadeia de custódia de documentos e evidências"],"Conte o que você precisa provar, e para quem. Conversamos sobre um piloto.","Piloto: conformidade sem exposição"),
+     ("cruzamento/index.html","conformidade","Conformidade",["Publicação verificável de dados salariais","Cruzar listas sem revelar quem está nelas (PSI)","Cadeia de custódia de documentos e evidências"],"Conte o que você precisa provar, e para quem. Conversamos sobre um piloto.","Piloto: conformidade sem exposição")]
 import urllib.parse
 q=lambda s: urllib.parse.quote(s, safe="")
 
+LOGO = ('<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
+        '<path d="M50 5 L95 27.5 L95 72.5 L50 95 L5 72.5 L5 27.5 Z"/><path d="M50 5 L50 95 M5 27.5 L95 72.5 M95 27.5 L5 72.5"/></svg>'
+        '<span><span class="lm">LUCENT</span><span class="ls">CRYPTO_SYSTEMS</span></span>')
+
 def css(top):
-    return f'''/* FRAME-BEGIN (moldura do site: Laboratório ou Soluções; mesma em todas as páginas) */
-.lcf-bar {{ margin: calc(-1 * {top}) calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 24px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }}
-.lcf-in {{ max-width: 1120px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }}
-.lcf-logo {{ font: 800 20px "Avenir Next", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; }}
-.lcf-logo span {{ color: #a85d08; }}
-.lcf-nav {{ display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14.5px; font-weight: 500; }}
-.lcf-nav a {{ text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; }}
-.lcf-tag {{ font: 600 11.5px ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; }}
-.lcf-lab {{ background: #13232b; border-bottom: 1px solid #26363d; }}
-.lcf-lab .lcf-logo {{ color: #ffffff; }} .lcf-lab .lcf-logo span {{ color: #f0a443; }}
-.lcf-lab .lcf-logo i {{ font: normal 600 12px ui-monospace, Menlo, monospace; letter-spacing: .14em; color: #f0a443; margin-left: 10px; }}
-.lcf-lab .lcf-nav a {{ color: #98abb2; }} .lcf-lab .lcf-nav a[aria-current="page"] {{ color: #ffffff; border-color: #f0a443; }}
-.lcf-lab .lcf-tag {{ color: #f0a443; border: 1px solid #f0a443; border-radius: 99px; padding: 3px 10px; }}
-.lcf-sol {{ background: var(--surface, #ffffff); border-bottom: 1px solid var(--line, #cdd8dc); }}
-.lcf-sol .lcf-logo {{ color: var(--ink, #13232b); }}
-.lcf-sol .lcf-nav a {{ color: var(--ink, #13232b); }} .lcf-sol .lcf-nav a.lcf-muted {{ color: var(--muted, #50646d); }}
-.lcf-sol .lcf-nav a[aria-current="page"] {{ border-color: currentColor; }}
-.lcf-btn {{ display: inline-flex; align-items: center; min-height: 40px; padding: 8px 16px; border-radius: 10px; font-weight: 600; font-size: 14.5px; text-decoration: none; background: #1f5a44; color: #ffffff; }}
-.lcf-end {{ border-radius: 16px; padding: 26px; display: grid; gap: 16px; }}
-.lcf-end h2 {{ margin: 0; font: 800 24px "Avenir Next", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.02em; }}
+    return f'''/* FRAME-BEGIN (moldura do site: Laboratório ou Soluções; mesma em todas as páginas; design de Gabriel) */
+.lcf-bar {{ margin: calc(-1 * {top}) calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 24px; font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: transparent; position: relative; z-index: 1; }}
+.lcf-in {{ max-width: 1200px; margin: 0 auto; padding: 22px 24px 6px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }}
+.lcf-logo {{ display: inline-flex; align-items: center; gap: 15px; color: #2a2825; text-decoration: none; white-space: nowrap; }}
+.lcf-logo svg {{ width: 30px; height: 30px; flex: none; }}
+.lcf-logo span.lm {{ display: block; font: 800 1rem/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 4px; color: #2a2825; }}
+.lcf-logo span.ls {{ display: block; font: 700 .6rem/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 1px; color: #8b7355; margin-top: 3px; }}
+.lcf-nav {{ display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14.5px; font-weight: 600; }}
+.lcf-nav a {{ text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; color: #6d655c; }}
+.lcf-nav a:hover {{ color: #8b7355; }}
+.lcf-nav a[aria-current="page"] {{ color: #2a2825; border-color: #8b7355; }}
+.lcf-nav a.lcf-muted {{ color: #9a9083; }}
+.lcf-tag {{ font: 700 .65rem "Fira Code", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7a6650; border: 1px solid #e0dcd4; padding: 4px 10px; background: #ffffff; }}
+.lcf-btn {{ display: inline-flex; align-items: center; min-height: 40px; padding: 12px 18px; font-weight: 800; letter-spacing: .04em; font-size: 14px; text-decoration: none; background: #2a2825; color: #ffffff; border-radius: 0; }}
+.lcf-btn:hover {{ background: #8b7355; }}
+.lcf-end {{ position: relative; z-index: 1; background: #ffffff; color: #2a2825; border: 1px solid #e0dcd4; border-radius: 0; box-shadow: 20px 20px 0 #efebe2; padding: 36px 40px; display: grid; gap: 16px; }}
+.lcf-end h2 {{ margin: 0; font: 400 1.6rem "Libre Baskerville", Georgia, serif; }}
 .lcf-end .lcf-cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }}
-.lcf-labend {{ background: #13232b; color: #e2ebee; }}
-.lcf-labend .lcf-kick {{ font: 600 12px ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: #f0a443; margin: 0; }}
-.lcf-labend a.lcf-card {{ background: #1b2f38; border: 1px solid #26363d; border-radius: 14px; padding: 16px; text-decoration: none; color: #e2ebee; display: grid; gap: 4px; }}
-.lcf-labend a.lcf-card:hover {{ border-color: #f0a443; }}
-.lcf-labend a.lcf-card b {{ color: #ffffff; }} .lcf-labend a.lcf-card span {{ color: #98abb2; font-size: 14px; }}
-.lcf-labend p {{ margin: 0; color: #98abb2; font-size: 14px; }} .lcf-labend p a {{ color: #f0a443; }}
-.lcf-solend {{ background: var(--surface, #ffffff); border: 1px solid var(--line, #cdd8dc); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: center; gap: 24px; }}
+.lcf-kick {{ font: 700 .65rem "Fira Code", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7a6650; margin: 0; }}
+.lcf-end a.lcf-card {{ background: #fafafa; border: 1px solid #eeeeee; padding: 16px; text-decoration: none; color: #2a2825; display: grid; gap: 4px; }}
+.lcf-end a.lcf-card:hover {{ border-color: #8b7355; }}
+.lcf-end a.lcf-card b {{ font: 400 1.1rem "Libre Baskerville", Georgia, serif; }} .lcf-end a.lcf-card span {{ color: #6d655c; font-size: 14px; }}
+.lcf-end p {{ margin: 0; color: #6d655c; font-size: 14px; }} .lcf-end p a {{ color: #5a4a35; }}
+.lcf-solend {{ grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: center; gap: 24px; }}
 .lcf-solend ul {{ margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }}
-.lcf-solend .lcf-box {{ background: var(--bg, #eef2f3); border: 1px solid var(--line, #cdd8dc); border-radius: 14px; padding: 20px; display: grid; gap: 12px; justify-items: start; }}
-.lcf-solend .lcf-box p {{ margin: 0; }}
+.lcf-solend .lcf-box {{ background: #fafafa; border: 1px solid #eeeeee; padding: 20px; display: grid; gap: 12px; justify-items: start; }}
+.lcf-solend .lcf-box p {{ margin: 0; color: #2a2825; }}
+@media (max-width: 700px) {{ .lcf-in {{ padding: 16px 16px 4px; }} .lcf-end {{ padding: 24px 18px; box-shadow: 10px 10px 0 #efebe2; }} }}
 /* FRAME-END */
 '''
 
@@ -55,7 +57,7 @@ def lab_bar(cur):
     nav="".join(f'<a href="{p}"{" aria-current=\"page\"" if p==cur else ""}>{n}</a>' for _,p,n in LAB)
     return f'''<!-- FRAME-BAR -->
 <div class="lcf-bar lcf-lab" id="lcfBar"><div class="lcf-in">
-  <a class="lcf-logo" href="/pt/#laboratorio">Lucent<span>Crypto</span><i>LAB</i></a>
+  <a class="lcf-logo" href="/pt/#laboratorio">{LOGO}</a>
   <nav class="lcf-nav" aria-label="Laboratório">{nav}</nav>
   <span class="lcf-tag">Demonstração</span>
 </div></div>
@@ -76,7 +78,7 @@ def sol_bar(cur):
     nav="".join(f'<a href="/pt/#{a}"{" aria-current=\"page\"" if a==cur else ""}>{n}</a>' for a,n in NAV)+'<a class="lcf-muted" href="/pt/#laboratorio">Laboratório</a>'
     return f'''<!-- FRAME-BAR -->
 <div class="lcf-bar lcf-sol" id="lcfBar"><div class="lcf-in">
-  <a class="lcf-logo" href="/pt/">Lucent<span>Crypto</span></a>
+  <a class="lcf-logo" href="/pt/">{LOGO}</a>
   <nav class="lcf-nav" aria-label="Principal">{nav}</nav>
   <a class="lcf-btn" href="/pt/#contato">Fale conosco</a>
 </div></div>

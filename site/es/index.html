@@ -14,7 +14,7 @@
 <link rel="alternate" hreflang="es" href="https://lucentcrypto.org/es/">
 <link rel="alternate" hreflang="nl" href="https://lucentcrypto.org/nl/">
 <link rel="alternate" hreflang="x-default" href="https://lucentcrypto.org/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a85d08'/%3E%3Cpath d='M22 14h8v28h16v8H22z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23fdfaf5'/%3E%3Cg fill='none' stroke='%232a2825' stroke-width='6' stroke-linejoin='round'%3E%3Cpath d='M50 9 L87 29 L87 71 L50 91 L13 71 L13 29 Z'/%3E%3Cpath d='M50 9 L50 91 M13 29 L87 71 M87 29 L13 71' stroke='%238b7355' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_LA">
 <meta property="og:site_name" content="LucentCrypto">
@@ -27,18 +27,56 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"LucentCrypto","url":"https://lucentcrypto.org/","logo":"https://lucentcrypto.org/logo.png","founder":{"@type":"Person","name":"Jeroen van de Graaf","affiliation":{"@type":"CollegeOrUniversity","name":"Universidade Federal de Minas Gerais"}},"sameAs":["https://github.com/jeroenvdgraaf/lucentcrypto"]}</script>
 <meta name="twitter:card" content="summary_large_image">
 <style>
+/* STYLE-ROOT-BEGIN (design de Gabriel: paleta, tipos; só tema claro; gerado por tools/apply-style.py) */
 :root {
-  --bg: #eef2f3; --surface: #ffffff; --ink: #13232b; --text: #2c3d45; --muted: #50646d; --line: #cdd8dc;
-  --accent: #a85d08; --pine: #1f5a44; --pine-ink: #ffffff; --blue: #2b4c9a;
-  --lab: #13232b; --lab-card: #1b2f38; --lab-line: #26363d; --lab-ink: #e2ebee; --lab-muted: #98abb2; --lab-accent: #f0a443;
-  --display: "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --bg: #fdfaf5;
+  --surface: #ffffff;
+  --sunk: #f6f2ea;
+  --field: #fafafa;
+  --ink: #2a2825;
+  --text: #3a3631;
+  --muted: #6d655c;
+  --line: #e0dcd4;
+  --line-soft: #eeeeee;
+  --accent: #8b7355;
+  --accent-dark: #5a4a35;
+  --accent-text: #7a6650;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(139, 115, 85, 0.10);
+  --shadow: #efebe2;
+  --ok: #4a7a55;
+  --ok-soft: rgba(80, 140, 90, 0.08);
+  --warn: #8a5a14;
+  --warn-soft: #fbf3e4;
+  --bad: #c03030;
+  --bad-soft: #fdecec;
+  --display: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --glass: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pine: #2a2825;
+  --pine-ink: #ffffff;
+  --blue: #5a4a35;
+  --lab: #f6f2ea;
+  --lab-card: #ffffff;
+  --lab-line: #e0dcd4;
+  --lab-ink: #2a2825;
+  --lab-muted: #6d655c;
+  --lab-accent: #8b7355;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --bg: #0d1417; --surface: #141f24; --ink: #e2ebee; --text: #c9d6db; --muted: #98abb2; --line: #26363d; --accent: #f0a443; --pine: #4fb487; --pine-ink: #0b1712; --blue: #7d9ee8; --lab: #071014; --lab-card: #111e24; color-scheme: dark; }
-}
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/libre-baskerville-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Libre Baskerville"; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/libre-baskerville-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/libre-baskerville-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/space-grotesk-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(/fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/fira-code-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-style: normal; font-weight: 600 900; font-display: swap; src: url(/fonts/fira-code-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(/fonts/inter-latin-800-normal.woff2) format("woff2"); }
+/* STYLE-ROOT-END */
 :root[data-theme="dark"] { --bg: #0d1417; --surface: #141f24; --ink: #e2ebee; --text: #c9d6db; --muted: #98abb2; --line: #26363d; --accent: #f0a443; --pine: #4fb487; --pine-ink: #0b1712; --blue: #7d9ee8; --lab: #071014; --lab-card: #111e24; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -136,12 +174,106 @@ footer a { color: var(--muted); }
 .langs svg { width: 14px; height: 14px; color: var(--muted); margin-right: 4px; }
 .right { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; }
 .labband .note { color: var(--lab-muted); font-size: 13.5px; font-style: italic; }
+/* STYLE-BEGIN (design de Gabriel; gerado por tools/apply-style.py) */
+body { background: var(--bg); color: var(--ink); font-family: var(--body); position: relative; overflow-x: hidden; }
+.pbg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.pbg-grid { position: absolute; inset: 0; background-image: radial-gradient(#e5e0d8 1px, transparent 1px); background-size: 40px 40px; opacity: .75; }
+.pbg-vig { position: absolute; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(139,115,85,.10), transparent 55%), radial-gradient(circle at 80% 85%, rgba(42,40,37,.08), transparent 60%); }
+.pbg-glow { position: absolute; width: 520px; height: 520px; border-radius: 999px; filter: blur(90px); opacity: .22; }
+.pbg-glow.g1 { left: -220px; top: -220px; background: #8b7355; } .pbg-glow.g2 { right: -240px; bottom: -260px; background: #2a2825; }
+.pfm { position: absolute; color: #7a6650; opacity: .16; font: italic 400 clamp(1.25rem, 1vw + .9rem, 2.2rem)/1.18 var(--display); letter-spacing: .01em; max-width: min(560px, 44vw); user-select: none; }
+.pfm.f1 { top: 46%; left: 3%; transform: rotate(-.4deg); } .pfm.f2 { top: 60%; right: 3%; text-align: right; transform: rotate(.3deg); }
+.pfm.f3 { bottom: 16%; left: 4%; transform: rotate(-.3deg); } .pfm.f4 { bottom: 5%; right: 3%; text-align: right; transform: rotate(.3deg); opacity: .14; }
+body > :not(.pbg):not(dialog) { position: relative; z-index: 1; }
+body > .wrap { gap: 36px; }
+#themeBtn { display: none; }
+.kicker, header .fam > span { font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+h1 { font-family: var(--display); font-weight: 400; letter-spacing: 0; line-height: 1.05; }
+h1 span { color: var(--accent); font-style: italic; }
+h2 { font-family: var(--display); font-weight: 400; letter-spacing: 0; }
+h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0; }
+.lead, header p { color: var(--muted); }
+.theme, header .fam a.lang { font: 800 13px var(--body); letter-spacing: .02em; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 12px 16px; text-decoration: none; }
+.theme:hover, header .fam a.lang:hover { border-color: var(--accent); color: var(--accent); }
+.danger { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 0; box-shadow: 12px 12px 0 var(--shadow); padding: 18px 22px; }
+.danger > div > b { font-family: var(--display); }
+.panel, .card, .box, .banner { border: 1px solid var(--line); border-radius: 0; box-shadow: 20px 20px 0 var(--shadow); background: var(--surface); }
+.panel, .card { padding: 40px 44px; }
+.tabs { gap: 10px; }
+.tab, .tabs button { font: 800 14px var(--body); letter-spacing: .02em; padding: 14px 18px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); }
+.tab:hover, .tabs button:hover { border-color: var(--accent); color: var(--accent); }
+.tab[aria-selected="true"], .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+.f > span, label.f { font-family: var(--body); }
+.f > span { font-weight: 800; font-size: .7rem; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.f > span small { font: 400 .7rem var(--mono); text-transform: none; letter-spacing: 0; color: #9a9083; margin-left: 6px; }
+input[type=text], input[type=date], input[type=number], input[type=email], input[type=tel], input[type=search], input[type=url], textarea, select {
+  border-radius: 0; border: 1px solid var(--line-soft); background: var(--field); color: var(--ink); outline: none; }
+input[type=text], input[type=date], input[type=number], input[type=email], textarea { padding: 13px 14px; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+.btn, a.btn, label.btn, button.btn, .ctl.btn { font-family: var(--body); font-weight: 800; letter-spacing: .02em; border-radius: 0; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.btn:not(.small) { padding: 13px 18px; }
+.btn:hover:not(:disabled), a.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary, a.btn.primary, button.btn.primary, button.primary { background: var(--ink); border-color: var(--ink); color: #fff; letter-spacing: .04em; border-radius: 0; }
+.btn.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.small { padding: 9px 13px; }
+.btn.danger-btn { color: var(--bad); border-color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type=radio], input[type=checkbox] { accent-color: var(--accent); }
+.radios label, .modeopt, .choice { border-radius: 0; border-color: var(--line-soft); background: var(--field); }
+.radios label:has(input:checked), .modeopt:has(input:checked), .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.msg, .import, .linkbox, .secret, .word, pre, code, .hash, .step, .ctl, .side, .flow .stepline, .src, .partner, .svc, .sol, .card-contact, .labcards a { border-radius: 0; }
+.linkbox, .secret, .word { background: var(--field); border-color: var(--line-soft); }
+.pill, .chip, .tag, .example { border-radius: 0; font-family: var(--mono); }
+.meter-bar, .meter-bar i, .bar, .progress, .progress i { border-radius: 0; }
+table th { font-family: var(--body); }
+details.scope, details.panel { border-left-width: 1px; }
+details.scope summary::before { color: var(--accent); }
+a { color: var(--accent-dark); }
+dialog { border: 1px solid var(--line); border-radius: 0; box-shadow: 20px 20px 0 var(--shadow), 0 30px 80px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(42, 40, 37, .45); }
+footer { color: var(--muted); }
+@media (max-width: 700px) {
+  .panel, .card { padding: 24px 18px; box-shadow: 10px 10px 0 var(--shadow); }
+  .box, .banner, .danger { box-shadow: 10px 10px 0 var(--shadow); }
+  .tab, .tabs button { flex: 1 1 auto; padding: 12px; }
+  body > .wrap { gap: 30px; }
+  .pfm { display: none; }
+}
+
+.top { background: transparent; border-bottom: 0; }
+.logo { display: inline-flex; align-items: center; gap: 15px; color: var(--ink); text-decoration: none; }
+.logo svg { width: 30px; height: 30px; flex: none; }
+.logo span.lm { display: block; font: 800 1rem/1 var(--body); letter-spacing: 4px; color: var(--ink); }
+.logo span.ls { display: block; font: 700 .6rem/1 var(--body); letter-spacing: 1px; color: var(--accent); margin-top: 3px; }
+.top nav a { font-weight: 600; } .top nav a:hover { color: var(--accent); }
+.hero h1 { font-weight: 400; letter-spacing: 0; }
+.hero .mono, .sol .mono, .labhead .mono { font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.sol { border-top: 3px solid var(--c); box-shadow: 20px 20px 0 var(--shadow); }
+.sol h3 { font-weight: 400; }
+.svc, .card-contact { box-shadow: 12px 12px 0 var(--shadow); }
+.svc h3 { font-weight: 400; }
+.how { background: rgba(255, 255, 255, .55); }
+.labband { background: var(--lab); border-block: 1px solid var(--line); }
+.labcards a { box-shadow: 10px 10px 0 var(--shadow); }
+.labcards b { color: var(--lab-ink); font-weight: 400; }
+.labhead h2 { color: var(--lab-ink); }
+footer { background: transparent; }
+@media (max-width: 700px) { .sol { box-shadow: 10px 10px 0 var(--shadow); } }
+/* STYLE-END */
 </style>
 </head>
 <body>
+<!-- STYLE-BG -->
+<div class="pbg" aria-hidden="true"><div class="pbg-grid"></div><div class="pbg-vig"></div><div class="pbg-glow g1"></div><div class="pbg-glow g2"></div>
+  <div class="pfm f1">k = Argon2id(φ, id)</div>
+  <div class="pfm f2">s = f(0)</div>
+  <div class="pfm f3">k<sub>A</sub>k<sub>B</sub>·H(x)</div>
+  <div class="pfm f4">r = SHA-256(seed ‖ j)</div>
+</div>
+<!-- /STYLE-BG -->
 <header class="top">
   <div class="in">
-    <a class="logo" href="/es/">Lucent<span>Crypto</span></a>
+    <a class="logo" href="/es/"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 5 L95 27.5 L95 72.5 L50 95 L5 72.5 L5 27.5 Z"/><path d="M50 5 L50 95 M5 27.5 L95 72.5 M95 27.5 L5 72.5"/></svg><span><span class="lm">LUCENT</span><span class="ls">CRYPTO_SYSTEMS</span></span></a>
     <nav aria-label="Principal">
       <a href="#sorteios">Sorteos</a>
       <a href="#conformidade">Cumplimiento</a>
