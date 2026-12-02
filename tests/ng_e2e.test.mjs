@@ -64,6 +64,7 @@ const clickText = async (p, sel, re) => {
 async function shot(p, name) {
   if (!SHOTS) return;
   await p.bringToFront();
+  await p.evaluate(() => window.scrollTo(0, 0)); // the phone preview is sticky: capture from the top
   const vp = p.viewport();
   for (const [tag, v] of [["desktop", DESK], ["phone", PHONE]]) {
     await p.setViewport(v); await new Promise((r) => setTimeout(r, 250));
@@ -93,23 +94,58 @@ async function vote(link, picks, shotName) {
 }
 
 test("NG e2e: election with 2 races and 4 voters, from setup to verified tally; a tampered board fails", { skip, timeout: 240000 }, async () => {
-  // ---- organizer: setup
+  // ---- organizer: setup, step by step (Gabriel's admin flow), with the live phone preview
   const org = await page(DESK);
-  await org.goto(base + "/votacao-ng/"); await visible(org, "#cGo");
+  await org.goto(base + "/votacao-ng/"); await visible(org, "#cStart");
+  await shot(org, "b0-inicio");
+  await org.click("#cStart"); await visible(org, "#cWizard");
+  const phone = () => textOf(org, "#ngPhone");
+  // step 1: election and organizer; validation stops an empty organizer name
   await org.$eval("#cTitle", (e) => { e.value = ""; }); await org.type("#cTitle", "Eleição da diretoria 2027");
+  await org.$eval("#cBy", (e) => { e.value = ""; });
+  await org.click("#cNext"); await waitText(org, "#cErr", /Digite o seu nome/);
+  assert.match(await textOf(org, "#cStepTitle"), /Configuração da eleição/);
   await org.type("#cBy", "Marta Diniz");
-  await org.type("#cRaces .race-edit:nth-child(1) input[data-k=q]", "Presidente");
-  await org.type("#cRaces .race-edit:nth-child(1) textarea", "Ana Lima\nBruno Reis");
+  assert.match(await phone(), /Eleição da diretoria 2027/);
+  await shot(org, "b1-passo1-eleicao");
+  await org.click("#cNext"); await waitText(org, "#cStepTitle", /Disputas/);
+  // step 2: races; an empty option is refused
+  const race = (k) => `#cRaces .wz-race:nth-child(${k})`;
+  await org.type(race(1) + " input[data-k=q]", "Presidente");
+  await org.type(race(1) + ' [data-opt="0"]', "Ana Lima");
+  await org.click("#cNext"); await waitText(org, "#cErr", /disputa 1/);
+  await org.type(race(1) + ' [data-opt="1"]', "Bruno Reis");
   await org.click("#cRaceAdd");
-  await org.type("#cRaces .race-edit:nth-child(2) input[data-k=q]", "Conselho fiscal");
-  await org.type("#cRaces .race-edit:nth-child(2) textarea", "Carla Souza\nDavi Rocha\nEva Pires");
-  await org.click('#cRaces .race-edit:nth-child(2) input[value="ordenada"]');
-  await org.click("#cRaces .race-edit:nth-child(2) input[data-k=writeIn]");
+  await org.type(race(2) + " input[data-k=q]", "Conselho fiscal");
+  await org.type(race(2) + ' [data-opt="0"]', "Carla Souza");
+  await org.type(race(2) + ' [data-opt="1"]', "Davi Rocha");
+  await org.click(race(2) + " .wz-addopt");
+  await org.type(race(2) + ' [data-opt="2"]', "Eva Pires");
+  await org.click(race(2) + " input[data-k=ranked]");
+  await org.click(race(2) + " input[data-k=writeIn]");
+  assert.match(await phone(), /Presidente.*Ana Lima.*Bruno Reis.*Conselho fiscal.*Toque nos nomes na ordem/s);
+  assert.equal((await org.$$("#ngPhone [data-wiin]")).length, 1, "write-in field in the preview");
+  await shot(org, "b2-passo2-disputas");
+  await org.click("#cNext"); await waitText(org, "#cStepTitle", /Eleitores/);
+  // step 3: voters
   const names = ["Joana Prado", "Lucas Melo", "Rita Alves", "Tiago Nunes"];
   await org.click("#cAdd");
   const rows = await org.$$("#cRows tr");
   for (const [k, r] of rows.entries()) { const [n, c] = await r.$$("input"); await n.type(names[k]); await c.type(k % 2 ? "nome" + k + "@exemplo.org" : "(31) 9888" + k + "-000" + k); }
-  await shot(org, "1-organizer-setup"); log("setup shot");
+  assert.match(await phone(), /Olá, Joana Prado/); assert.match(await phone(), /0 de 4 votaram/);
+  await shot(org, "b3-passo3-eleitores");
+  await org.click("#cNext"); await waitText(org, "#cStepTitle", /Opções avançadas/);
+  // step 4: settings (closing time left off; switching it on without a time is refused)
+  await org.click("#cFimOn"); await org.click("#cNext"); await waitText(org, "#cErr", /encerramento no futuro/);
+  await org.click("#cFimOn");
+  await shot(org, "b4-passo4-ajustes");
+  await org.click("#cNext"); await waitText(org, "#cStepTitle", /Revisão/);
+  const rev = await textOf(org, "#cReview");
+  assert.match(rev, /Eleição da diretoria 2027/); assert.match(rev, /Marta Diniz/); assert.match(rev, /4 eleitores/);
+  assert.match(rev, /Conselho fiscal: Carla Souza, Davi Rocha, Eva Pires, ou outro nome \(por ordem de preferência\)/);
+  await shot(org, "b5-passo5-revisao");
+  // the preview of each race is exactly the voter's ballot (checked again on the voter's page below)
+  const previewRaces = await org.$$eval("#ngPhone .race", (l) => l.map((x) => x.outerHTML));
   // creating sets the hash, and the page reloads into the organizer view
   await Promise.all([org.waitForNavigation({ timeout: 20000 }).catch(() => {}), org.click("#cGo")]);
   await org.waitForFunction(() => !document.getElementById("aBackup").hidden || !document.getElementById("cErr").hidden, { timeout: 20000 });
@@ -133,6 +169,9 @@ test("NG e2e: election with 2 races and 4 voters, from setup to verified tally; 
   await shot(org, "2-organizer-open");
   await waitText(early, "#vCurrent", /Sua cédula/, 20000); await early.close();
   // ---- voting (voter 4 does not vote)
+  const fresh = await page(PHONE); await fresh.goto(links[3]); await visible(fresh, "#vReview");
+  assert.deepEqual(await fresh.$$eval("#vCurrent .race", (l) => l.map((x) => x.outerHTML)), previewRaces, "the organizer's preview is the voter's ballot");
+  await fresh.close();
   const v1 = await vote(links[0], [["r1", ["Ana Lima"]], ["r2", ["Davi", "Carla"]]], "3-voter");
   await vote(links[1], [["r1", ["Bruno"]], ["r2", ["pular"]]]);
   await vote(links[2], [["r1", ["branco"]], ["r2", ["+Fábio Gomes", "Eva"]]]);
