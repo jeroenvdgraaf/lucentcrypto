@@ -308,6 +308,94 @@ body:has(#viewVoter:not([hidden])) .danger { border-radius: 16px; border: 1px so
 #viewVoter input[type=radio], #viewVoter input[type=checkbox] { accent-color: #4a7a55; }
 #viewVoter .msg, #viewVoter .pill { border-radius: 12px; }
 @media (max-width: 600px) { #viewVoter .panel, #viewVoter .card { padding: 18px 16px 16px; } }
+
+
+#ngPhone .choice, #ngPhone h3 { font-family: var(--glass); }
+#ngPhone .panel, #ngPhone .card { border-radius: 22px; border: 1px solid rgba(139,115,85,.25); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 26px 26px 24px; }
+#ngPhone h2 { font-family: var(--glass); font-weight: 800; }
+#ngPhone .btn, #ngPhone button { border-radius: 16px; font-family: var(--glass); }
+#ngPhone .btn.primary, #ngPhone button.primary { border: none; color: #241f19; background: linear-gradient(180deg, #f3dfc7, #e8caa6); box-shadow: 0 10px 18px rgba(0,0,0,.10); }
+#ngPhone .btn.primary:hover:not(:disabled), #ngPhone button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #f6e6d2, #ecd2b3); color: #241f19; }
+#ngPhone input[type=text], #ngPhone textarea { border-radius: 14px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }
+#ngPhone .choice, #ngPhone .radios label { border-radius: 16px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }
+#ngPhone .choice:has(input:checked), #ngPhone .radios label:has(input:checked) { border-color: rgba(74,122,85,.55); background: rgba(74,122,85,.08); box-shadow: 0 0 0 2px rgba(74,122,85,.15); }
+#ngPhone input[type=radio], #ngPhone input[type=checkbox] { accent-color: #4a7a55; }
+#ngPhone .msg, #ngPhone .pill { border-radius: 12px; }
+@media (max-width: 600px) { #ngPhone .panel, #ngPhone .card { padding: 18px 16px 16px; } }
+
+/* Criar a eleição: o fluxo do administrador de Gabriel (AdminFlow): início, passos e a prévia no celular */
+body.wz-wide > .wrap { max-width: 1240px; }
+.wz-tag { font: 700 .65rem var(--mono); letter-spacing: .08em; color: var(--accent); display: inline-block; }
+.wz-subtle { color: var(--muted); margin: 0; line-height: 1.6; font-size: 1.02rem; max-width: 62ch; }
+.panel.wz-welcome { padding: 72px 70px; gap: 18px; }
+.wz-hero { font: 700 3rem/1.05 var(--display); margin: 0; }
+.wz-grid { display: flex; gap: 56px; align-items: flex-start; }
+.panel.wz-card { flex: 1.1; min-width: 0; padding: 48px; gap: 18px; }
+.wz-title { font: 700 2.2rem/1.1 var(--display); margin: 0; }
+.wz-steps { list-style: none; margin: 4px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; border-bottom: 1px solid var(--line-soft); font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #b0a89c; }
+.wz-steps li { padding-bottom: 8px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.wz-steps li span { margin-right: 3px; }
+.wz-steps li.done { color: var(--accent); cursor: pointer; } .wz-steps li.done span::after { content: " ✓"; }
+.wz-steps li[aria-current="step"] { color: var(--ink); border-color: var(--accent); }
+.wz-step { display: grid; gap: 22px; }
+.wz-races { display: grid; gap: 18px; }
+.wz-race { border: 1px solid var(--line-soft); background: var(--surface); padding: 22px; display: grid; gap: 20px; }
+.wz-race-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wz-race-head b { font: 400 1.25rem var(--display); }
+.wz-field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.wz-field-row > span:first-child { font-weight: 800; font-size: .7rem; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.wz-hint { font: .7rem var(--mono); color: #b0a89c; }
+.wz-options { display: grid; gap: 12px; }
+.wz-opt-row { display: flex; align-items: center; gap: 14px; }
+.wz-opt-row input { flex: 1; min-width: 0; }
+.wz-badge { width: 28px; flex: none; font: italic 400 1.35rem var(--display); color: var(--accent); }
+.wz-icon { flex: none; width: 40px; height: 40px; border: 1px solid var(--line-soft); background: var(--surface); color: var(--muted); border-radius: 10px; font-weight: 900; cursor: pointer; }
+.wz-icon:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .wz-icon:disabled { opacity: .35; cursor: not-allowed; }
+.wz-link { justify-self: start; border: 0; background: transparent; padding: 0; font: 800 14px var(--body); color: var(--ink); cursor: pointer; }
+.wz-link:hover:not(:disabled) { color: var(--accent); } .wz-link:disabled { opacity: .4; cursor: not-allowed; }
+.wz-toggles { border: 1px solid var(--line-soft); }
+.wz-toggle-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 16px; border-top: 1px solid var(--line-soft); }
+.wz-toggles .wz-toggle-row:first-child { border-top: 0; }
+.wz-step > .wz-toggle-row { border: 1px solid var(--line-soft); background: var(--field); }
+.wz-toggle-title { font-weight: 900; } .wz-toggle-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; line-height: 1.35; max-width: 52ch; }
+.wz-switch { position: relative; flex: none; width: 48px; height: 28px; display: inline-block; cursor: pointer; }
+.wz-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.wz-switch span { position: absolute; inset: 0; background: #eae7e1; border: 1px solid var(--line); border-radius: 999px; transition: .15s ease; pointer-events: none; }
+.wz-switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 50%; transform: translateY(-50%); background: #fff; border: 1px solid var(--line); border-radius: 999px; transition: .15s ease; }
+.wz-switch input:checked + span { background: rgba(139,115,85,.25); border-color: var(--accent); }
+.wz-switch input:checked + span::before { transform: translate(20px, -50%); border-color: var(--accent); }
+.wz-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wz-soon { padding: 12px 14px; border-radius: 10px; background: rgba(139,115,85,.08); color: var(--accent-dark); font-size: .88rem; line-height: 1.45; }
+.wz-actions { display: flex; gap: 14px; margin-top: 6px; }
+.wz-actions .btn { padding: 18px 22px; }
+.wz-review { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: 14px 20px; margin: 0; }
+.wz-review dt { font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); padding-top: 3px; }
+.wz-review dd { margin: 0; } .wz-review ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.wz-preview { flex: 0 0 360px; position: sticky; top: 24px; }
+.wz-phone { width: 360px; height: 720px; background: #0f0f10; border: 12px solid #1c1c1e; border-radius: 48px; box-shadow: 0 40px 100px -20px rgba(0,0,0,.30); overflow: hidden; display: flex; flex-direction: column; }
+.wz-notch { width: 42%; height: 26px; background: rgba(255,255,255,.08); margin: 0 auto; border-radius: 0 0 15px 15px; flex: none; }
+.wz-status { display: flex; justify-content: space-between; align-items: center; padding: 6px 18px; font: 600 .75rem var(--glass); color: rgba(255,255,255,.9); flex: none; }
+.wz-icons svg { height: 10px; fill: currentColor; margin-left: 5px; }
+.wz-screen { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 14px 12px 18px; display: grid; gap: 14px; align-content: start; font: 15px/1.55 var(--glass); color: #1f1d1a;
+  background-color: #f6efe6; background-image: linear-gradient(to right, rgba(120,100,75,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,100,75,.07) 1px, transparent 1px); background-size: 64px 64px; }
+.wz-screen::-webkit-scrollbar { display: none; }
+#ngPhone .panel { padding: 18px 16px 16px; gap: 12px; box-shadow: 0 12px 26px rgba(0,0,0,.08); backdrop-filter: none; -webkit-backdrop-filter: none; } /* the blur would pick up the dark phone frame */
+#ngPhone .question { font-size: 18px; }
+.wz-homebar { height: 5px; width: 110px; background: rgba(255,255,255,.25); margin: 14px auto; border-radius: 999px; flex: none; }
+.wz-cap { margin-top: 16px; max-width: 360px; }
+@media (max-width: 1100px) {
+  .wz-grid { flex-direction: column; gap: 40px; }
+  .wz-preview { position: static; flex: none; align-self: center; }
+}
+@media (max-width: 700px) {
+  .panel.wz-welcome { padding: 28px 22px; } .wz-hero { font-size: 1.8rem; }
+  .panel.wz-card { padding: 22px 18px; } .wz-title { font-size: 1.6rem; }
+  .wz-steps { gap: 6px 12px; }
+  .wz-race { padding: 16px 14px; } .wz-opt-row { gap: 8px; }
+  .wz-phone { width: 100%; max-width: 340px; height: 680px; }
+  .wz-actions { flex-direction: column-reverse; gap: 10px; } .wz-actions .btn { width: 100%; justify-content: center; }
+  .wz-review { grid-template-columns: 1fr; gap: 4px; } .wz-review dd { margin-bottom: 10px; }
+}
 /* STYLE-END */
 </style>
 </head>
@@ -350,42 +438,89 @@ body:has(#viewVoter:not([hidden])) .danger { border-radius: 16px; border: 1px so
 <div class="msg bad" id="fatal" hidden role="alert"></div>
 <p class="small muted" id="verifyProgress" hidden role="status"></p>
 
-<!-- ===== Criar ===== -->
-<section id="viewCreate" class="panel" hidden>
-  <h2>Preparar a eleição</h2>
-  <div class="grid2">
-    <label class="f"><span>Nome da eleição <small>por exemplo “Eleição da diretoria 2027”</small></span><input type="text" id="cTitle" maxlength="128" autocomplete="off"></label>
-    <label class="f"><span>Seu nome <small>quem organiza; aparece no quadro</small></span><input type="text" id="cBy" maxlength="128" autocomplete="off"></label>
-  </div>
-  <label class="f"><span>Seu celular ou e-mail <small>opcional: só para enviar a você mesmo o link do organizador</small></span><input type="text" id="cMe" maxlength="80" autocomplete="off" placeholder="(31) 99999-0000 ou nome@exemplo.com"></label>
-  <h3>Disputas</h3>
-  <p class="small muted">Cada disputa é um cargo ou uma questão. As disputas ficam fixas depois de criada a eleição.</p>
-  <div class="races" id="cRaces"></div>
-  <div class="row"><button class="btn small" id="cRaceAdd" type="button">+ Disputa</button></div>
-  <h3>Eleitores</h3>
-  <p class="small muted">Até 20 na demonstração (até 100 com um código de liberação). Cada um recebe um link pessoal. Dá para incluir e excluir eleitores até a abertura da votação; depois, a lista fica congelada.</p>
-  <table class="g"><thead><tr><th></th><th>Nome</th><th>Celular ou e-mail <small>(opcional, para enviar)</small></th><th></th></tr></thead><tbody id="cRows"></tbody></table>
-  <div class="row"><button class="btn small" id="cAdd" type="button">+ Eleitor</button><button class="btn small" id="cImportOpen" type="button">Colar uma lista</button><button class="btn small" id="cFileBtn" type="button">Importar arquivo (.csv)</button><input type="file" id="cFile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden></div>
-  <div class="msg warn" id="cLimit" hidden>
-    <p>A demonstração vai até 20 eleitores. Para mais (até 100), informe um código de liberação, que pode ser pedido a <a href="mailto:info@lucentcrypto.org?subject=C%C3%B3digo%20de%20libera%C3%A7%C3%A3o%3A%20Lucent%20Elei%C3%A7%C3%A3o&amp;body=Gostaria%20de%20um%20c%C3%B3digo%20para%20uma%20elei%C3%A7%C3%A3o%20com%20___%20eleitores%2C%20no%20dia%20___.">info@lucentcrypto.org</a>.</p>
-    <label class="f" style="margin-top:8px"><span>Código de liberação</span><input type="text" id="cCode" maxlength="40" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX" class="mono"></label>
-  </div>
-  <div class="import" id="cImport" hidden>
-    <label class="f"><span>Uma pessoa por linha <small>nome e, se quiser, celular ou e-mail; por exemplo “Bruno; (31) 98888-7777”. Pode colar duas colunas de uma planilha.</small></span><textarea id="cImportText" rows="5" spellcheck="false"></textarea></label>
-    <p class="small muted">Também lê planilhas salvas como CSV, separadas por vírgula, ponto e vírgula ou tabulação, com ou sem aspas, inclusive a planilha exportada de outra eleição.</p>
-    <p class="small muted" id="cImportPreview" aria-live="polite"></p>
-    <div class="row"><button class="btn small primary" id="cImportUse" type="button" disabled>Usar esta lista</button><button class="btn small" id="cImportCancel" type="button">Cancelar</button></div>
-  </div>
-  <div class="f"><span>No quadro público, mostrar</span>
-    <div class="radios"><label><input type="radio" name="cDisplay" value="nomes" checked> os nomes de quem votou</label><label><input type="radio" name="cDisplay" value="digitais"> só códigos (sem nomes)</label></div>
-    <small class="muted">Com os nomes, todos podem conferir que a lista não tem gente estranha. Como cada um votou nunca aparece no quadro.</small>
-  </div>
-  <label class="f"><span>Encerramento previsto <small>opcional: a votação se encerra e é apurada sozinha nesta hora; sem ela, você encerra pelo botão</small></span><input type="datetime-local" id="cFim"></label>
-  <div class="row"><button class="btn primary" id="cGo" type="button">Criar a eleição</button></div>
-  <div class="msg bad" id="cErr" hidden role="alert"></div>
-  <div id="mySessions" hidden>
-    <h3>Eleições neste aparelho</h3>
-    <div class="items" id="mySessionsList"></div>
+<!-- ===== Criar: início e passo a passo (fluxo do administrador de Gabriel) ===== -->
+<section id="viewCreate" hidden>
+  <section class="panel wz-welcome" id="cWelcome">
+    <span class="wz-tag">PAINEL_ADMIN</span>
+    <h2 class="wz-hero">Crie uma eleição verificável</h2>
+    <p class="wz-subtle">Voto sigiloso, resultado publicamente auditável. Em poucos passos você monta a eleição, gera os links e envia aos eleitores.</p>
+    <div class="row"><button class="btn primary" id="cStart" type="button">Criar eleição</button></div>
+    <p class="small muted">Você recebe o link do organizador e os links dos eleitores depois de configurar a eleição.</p>
+    <div id="mySessions" hidden>
+      <h3>Eleições neste aparelho</h3>
+      <div class="items" id="mySessionsList"></div>
+    </div>
+  </section>
+
+  <div class="wz-grid" id="cWizard" hidden>
+    <section class="panel wz-card" aria-labelledby="cStepTitle">
+      <span class="wz-tag">CRIAR_ELEIÇÃO</span>
+      <ol class="wz-steps" id="cSteps" aria-label="Passos">
+        <li data-n="1"><span>01</span> Eleição</li><li data-n="2"><span>02</span> Disputas</li><li data-n="3"><span>03</span> Eleitores</li><li data-n="4"><span>04</span> Ajustes</li><li data-n="5"><span>05</span> Revisão</li>
+      </ol>
+      <h2 class="wz-title" id="cStepTitle"></h2>
+      <p class="wz-subtle" id="cStepSub"></p>
+
+      <div class="wz-step" data-step="1">
+        <label class="f"><span>Nome da eleição</span><input type="text" id="cTitle" maxlength="128" autocomplete="off" placeholder="Ex: Eleição da diretoria 2027"></label>
+        <label class="f"><span>Seu nome <small>quem organiza; aparece no quadro</small></span><input type="text" id="cBy" maxlength="128" autocomplete="off" placeholder="Ex: Marta Diniz"></label>
+        <label class="f"><span>Seu celular ou e-mail <small>opcional: só para enviar a você mesmo o link do organizador</small></span><input type="text" id="cMe" maxlength="80" autocomplete="off" placeholder="(31) 99999-0000 ou nome@exemplo.com"></label>
+      </div>
+
+      <div class="wz-step" data-step="2">
+        <div class="wz-races" id="cRaces"></div>
+        <button class="wz-link" id="cRaceAdd" type="button">+ Adicionar disputa</button>
+      </div>
+
+      <div class="wz-step" data-step="3">
+        <table class="g"><thead><tr><th></th><th>Nome</th><th>Celular ou e-mail <small>(opcional, para enviar)</small></th><th></th></tr></thead><tbody id="cRows"></tbody></table>
+        <div class="row"><button class="wz-link" id="cAdd" type="button">+ Adicionar eleitor</button><button class="btn small" id="cImportOpen" type="button">Colar uma lista</button><button class="btn small" id="cFileBtn" type="button">Importar arquivo (.csv)</button><input type="file" id="cFile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden></div>
+        <div class="import" id="cImport" hidden>
+          <label class="f"><span>Uma pessoa por linha <small>nome e, se quiser, celular ou e-mail; por exemplo “Bruno; (31) 98888-7777”. Pode colar duas colunas de uma planilha.</small></span><textarea id="cImportText" rows="5" spellcheck="false"></textarea></label>
+          <p class="small muted">Também lê planilhas salvas como CSV, separadas por vírgula, ponto e vírgula ou tabulação, com ou sem aspas, inclusive a planilha exportada de outra eleição.</p>
+          <p class="small muted" id="cImportPreview" aria-live="polite"></p>
+          <div class="row"><button class="btn small primary" id="cImportUse" type="button" disabled>Usar esta lista</button><button class="btn small" id="cImportCancel" type="button">Cancelar</button></div>
+        </div>
+        <div class="msg warn" id="cLimit" hidden>
+          <p>A demonstração vai até 20 eleitores. Para mais (até 100), informe um código de liberação, que pode ser pedido a <a href="mailto:info@lucentcrypto.org?subject=C%C3%B3digo%20de%20libera%C3%A7%C3%A3o%3A%20Lucent%20Elei%C3%A7%C3%A3o&amp;body=Gostaria%20de%20um%20c%C3%B3digo%20para%20uma%20elei%C3%A7%C3%A3o%20com%20___%20eleitores%2C%20no%20dia%20___.">info@lucentcrypto.org</a>.</p>
+          <label class="f" style="margin-top:8px"><span>Código de liberação</span><input type="text" id="cCode" maxlength="40" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX" class="mono"></label>
+        </div>
+        <div class="f"><span>No quadro público, mostrar</span>
+          <div class="radios"><label><input type="radio" name="cDisplay" value="nomes" checked> os nomes de quem votou</label><label><input type="radio" name="cDisplay" value="digitais"> só códigos (sem nomes)</label></div>
+          <small class="muted">Com os nomes, todos podem conferir que a lista não tem gente estranha. Como cada um votou nunca aparece no quadro.</small>
+        </div>
+      </div>
+
+      <div class="wz-step" data-step="4">
+        <div class="wz-toggle-row">
+          <div><div class="wz-toggle-title">Encerrar sozinha num horário</div><div class="wz-toggle-sub">A votação se encerra e é apurada sozinha nesta hora. Sem horário, você encerra pelo botão, no painel do organizador.</div></div>
+          <label class="wz-switch" aria-label="Encerrar sozinha num horário"><input type="checkbox" id="cFimOn"><span></span></label>
+        </div>
+        <label class="f" id="cFimBox" hidden><span>Encerramento previsto</span><input type="datetime-local" id="cFim"></label>
+        <div class="wz-soon"><b>Sempre assim:</b> a lista de eleitores fica congelada quando você abrir a votação, e cada eleitor vota uma vez, em todas as disputas de uma só vez.</div>
+      </div>
+
+      <div class="wz-step" data-step="5">
+        <dl class="wz-review" id="cReview"></dl>
+      </div>
+
+      <div class="msg bad" id="cErr" hidden role="alert"></div>
+      <div class="wz-actions">
+        <button class="btn" id="cBack" type="button">Voltar</button>
+        <button class="btn primary" id="cNext" type="button">Próximo</button>
+        <button class="btn primary" id="cGo" type="button" hidden>Criar eleição</button>
+      </div>
+    </section>
+
+    <section class="wz-preview" aria-label="Prévia da cédula">
+      <div class="wz-phone" aria-hidden="true">
+        <div class="wz-notch"></div>
+        <div class="wz-status"><span>9:41</span><span class="wz-icons"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 26 12"><rect x="0.5" y="0.5" width="22" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2.5" y="2.5" width="16" height="7" rx="1.5"/><rect x="23.5" y="4" width="2" height="4" rx="1"/></svg></span></div>
+        <div class="wz-screen" id="ngPhone" inert></div>
+        <div class="wz-homebar"></div>
+      </div>
+      <p class="small muted wz-cap">Prévia: assim cada eleitor verá a cédula no celular. Ela muda enquanto você digita.</p>
+    </section>
   </div>
 </section>
 
@@ -437,11 +572,7 @@ body:has(#viewVoter:not([hidden])) .danger { border-radius: 16px; border: 1px so
 <!-- ===== Eleitor ===== -->
 <section id="viewVoter" hidden>
   <div class="wrap" style="max-width:none">
-    <section class="panel">
-      <div class="row" style="justify-content:space-between"><h2 id="vTitle"></h2><a class="btn small" id="vBoard" target="_blank" rel="noopener">Ver o quadro</a></div>
-      <p id="vHello"></p>
-      <p class="small muted" id="vSecrecy"></p>
-    </section>
+    <section class="panel" id="vHead"></section>
     <section class="panel strong" id="vCurrent"></section>
     <section class="panel" id="vReceipt" hidden></section>
     <section class="panel" id="vResults" hidden><h2>Resultado</h2><div class="items" id="vResultsList"></div></section>
@@ -662,6 +793,25 @@ function resultsHtml(st, { lists = false } = {}) {
   }).join("");
 }
 
+// ---- a cédula do eleitor: a mesma função desenha a página de voto e a prévia do organizador
+// s: a escolha atual nesta disputa ({ skip, choices }) ou undefined
+function ballotRaceHtml(race, s) {
+  const ch = s?.choices || [], ranked = race.kind === "ordenada";
+  const rankOf = (c) => ch.findIndex((x) => (c.option ? x.option === c.option : x.write_in === c.write_in));
+  const opts = race.options.map((o) => { const k = rankOf({ option: o.id }); return `<button class="choice" type="button" data-race="${race.race}" data-opt="${esc(o.id)}" aria-pressed="${k >= 0}">${ranked && k >= 0 ? `<span class="rank">${k + 1}º</span> ` : ""}${esc(o.label)}</button>`; }).join("");
+  const wis = ch.filter((c) => c.write_in).map((c) => `<button class="choice" type="button" data-race="${race.race}" data-wi="${esc(c.write_in)}" aria-pressed="true">${ranked ? `<span class="rank">${rankOf(c) + 1}º</span> ` : ""}«${esc(c.write_in)}» <small>(outro nome; toque para tirar)</small></button>`).join("");
+  const wiBox = race.writeIn && !ch.some((c) => c.write_in) ? `<div class="row wi"><input type="text" maxlength="100" placeholder="Outro nome" data-wiin="${race.race}" aria-label="Outro nome em ${esc(race.q)}"><button class="btn small" type="button" data-wiadd="${race.race}">${ranked ? "Incluir na ordem" : "Votar neste nome"}</button></div>` : "";
+  return `<div class="race" data-r="${race.race}"><p class="question">${esc(race.q)}</p><p class="small muted">${esc(kindText(race))}${ranked ? ". Toque nos nomes na ordem da sua preferência; toque de novo para tirar." : ""}</p>` +
+    `<div class="choices">${opts}${wis}</div>${wiBox}` +
+    `<div class="row"><button class="choice abst" type="button" data-blank="${race.race}" aria-pressed="${!!s && !s.skip && !ch.length}">Em branco</button><button class="choice abst" type="button" data-skip="${race.race}" aria-pressed="${!!s?.skip}">Não votar nesta disputa</button></div></div>`;
+}
+function ballotCardHtml(E, sel, { voted, N, fim = "", err = "" }) {
+  return `<div class="row" style="justify-content:space-between"><h2>Sua cédula</h2><span class="pill on">${voted} de ${N} votaram</span></div><p class="small muted">${E.races.length === 1 ? "Uma disputa." : E.races.length + " disputas."}${fim}</p>` +
+    E.races.map((r) => ballotRaceHtml(r, sel.get(r.race))).join("") + `<div class="row"><button class="btn primary" id="vReview" type="button">Revisar o voto</button></div>` + (err ? `<div class="msg bad">${esc(err)}</div>` : "");
+}
+const helloHtml = (name, display, f) => "Olá" + (name ? ", <b>" + esc(name) + "</b>" : "") + ". Este é o seu link pessoal; não o encaminhe." + (display === "digitais" ? ` <span class="small muted">Seu código no quadro: <span class="mono">${f ? N.voterCode(f) : "XXXX-XXXX"}</span></span>` : "");
+const voterHeadHtml = (title, hello, boardHref) => `<div class="row" style="justify-content:space-between"><h2>${esc(title)}</h2><a class="btn small" target="_blank" rel="noopener" href="${esc(boardHref)}">Ver o quadro</a></div><p>${hello}</p><p class="small muted">${esc(SECRECY)}</p>`;
+
 // ---- parâmetros do link
 const H = new URLSearchParams(location.hash.slice(1));
 const eid = H.get("e"), adminM = H.get("a"), voterS = H.get("v");
@@ -750,110 +900,203 @@ async function post(path, body) {
 // ================= Criar =================
 function viewCreate() {
   $("viewCreate").hidden = false;
-  // ---- disputas
-  let races = [{ q: "", kind: "simples", writeIn: false, options: "" }];
+  const STEPS = [
+    null,
+    ["Configuração da eleição", "Dê um nome à eleição e diga quem organiza. Nos próximos passos vêm as disputas, os eleitores e os ajustes."],
+    ["Disputas", "Cada disputa é um cargo ou uma pergunta, com as suas opções. O eleitor vota em todas de uma vez, numa só cédula. As disputas ficam fixas depois de criada a eleição."],
+    ["Eleitores", "Cada eleitor recebe um link pessoal. Até 20 na demonstração (até 100 com um código de liberação). Dá para incluir e excluir eleitores até a abertura da votação."],
+    ["Opções avançadas", "Opcionais. Sem mudar nada aqui, você abre e encerra a votação pelo painel do organizador."],
+    ["Revisão", "Confira tudo antes de criar. Depois de criada, as disputas não mudam; os eleitores podem ser incluídos e excluídos até a abertura da votação."],
+  ];
+  let step = 0; // 0 = início (PAINEL_ADMIN)
+  const LETTER = (i) => String.fromCharCode(65 + i);
+  // ---- estado do formulário
+  let races = [{ q: "", ranked: false, writeIn: false, options: ["", ""] }];
+  let rows = [{ name: "", contact: "" }, { name: "", contact: "" }, { name: "", contact: "" }];
+  const err = (t) => { $("cErr").hidden = !t; $("cErr").textContent = t || ""; };
+  const need = (el, msg) => { el.classList.add("missing"); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus(); el.addEventListener("input", () => el.classList.remove("missing"), { once: true }); err(msg); return false; };
+  const cleanLabel = (x) => x.replace(/\s+/g, " ").trim();
+  // A eleição como os eleitores a verão: a mesma estrutura que vai ao servidor (r1, o1, …).
+  const specOf = (forPreview) => races.map((r, k) => {
+    const labels = r.options.map(cleanLabel), keep = forPreview ? labels.map((l, j) => l || "Opção " + LETTER(j)) : labels.filter(Boolean);
+    return { race: "r" + (k + 1), q: r.q.trim() || (forPreview ? "A pergunta aparecerá aqui…" : ""), kind: r.ranked ? "ordenada" : "simples", options: keep.map((label, j) => ({ id: "o" + (j + 1), label })), writeIn: !!r.writeIn };
+  });
+  const voters = () => rows.filter((r) => r.name.trim() || r.contact.trim());
+
+  // ---- prévia no celular: o cabeçalho e a cédula do eleitor, com as mesmas funções da página de voto
+  function preview() {
+    const E = { title: $("cTitle").value.trim() || "Nome da eleição", races: specOf(true) };
+    const first = voters()[0]?.name.trim() || "Nome do eleitor";
+    const display = document.querySelector('input[name="cDisplay"]:checked').value;
+    const fimOn = $("cFimOn").checked && $("cFim").value ? ` A votação se encerra às ${fmtDT(new Date($("cFim").value).getTime())}.` : "";
+    $("ngPhone").innerHTML = `<section class="panel">${voterHeadHtml(E.title, helloHtml(first, display, null), "#")}</section>` +
+      `<section class="panel strong">${ballotCardHtml(E, new Map(), { voted: 0, N: voters().length, fim: fimOn })}</section>`;
+  }
+
+  // ---- passo 2: disputas (cartões com opções A, B, C… e chaves, como no desenho de Gabriel)
   const renderRaces = () => {
     const box = $("cRaces"); box.innerHTML = "";
     races.forEach((r, k) => {
-      const el = document.createElement("div"); el.className = "race-edit";
-      el.innerHTML = `<div class="row" style="justify-content:space-between"><b>Disputa ${k + 1}</b><button class="x" type="button" aria-label="Excluir disputa ${k + 1}">✕</button></div>
-        <label class="f"><span>Cargo ou pergunta <small>por exemplo “Presidente” ou “Conselho fiscal”</small></span><input type="text" maxlength="300" data-k="q" value="${esc(r.q)}"></label>
-        <label class="f"><span>Opções <small>uma por linha: os nomes dos candidatos, ou as alternativas</small></span><textarea rows="3" data-k="options" spellcheck="false">${esc(r.options)}</textarea></label>
-        <div class="radios"><label><input type="radio" name="kind${k}" value="simples" ${r.kind === "simples" ? "checked" : ""}> uma escolha</label><label><input type="radio" name="kind${k}" value="ordenada" ${r.kind === "ordenada" ? "checked" : ""}> por ordem de preferência</label><label class="check"><input type="checkbox" data-k="writeIn" ${r.writeIn ? "checked" : ""}> o eleitor pode escrever outro nome</label></div>`;
-      el.querySelectorAll("[data-k]").forEach((inp) => inp.addEventListener(inp.type === "checkbox" ? "change" : "input", () => { r[inp.dataset.k] = inp.type === "checkbox" ? inp.checked : inp.value; }));
-      el.querySelectorAll(`input[name="kind${k}"]`).forEach((inp) => inp.addEventListener("change", () => { r.kind = inp.value; }));
-      const del = el.querySelector(".x"); del.disabled = races.length <= 1; del.addEventListener("click", () => { races.splice(k, 1); renderRaces(); });
+      const el = document.createElement("div"); el.className = "wz-race";
+      el.innerHTML = `<div class="wz-race-head"><b>Disputa ${k + 1}</b>${races.length > 1 ? `<button class="wz-link wz-del" type="button">Remover disputa</button>` : ""}</div>
+        <label class="f"><span>Pergunta da disputa <small>o cargo ou a questão</small></span><input type="text" maxlength="300" data-k="q" value="${esc(r.q)}" placeholder="Ex: Presidente, ou: Você aprova a chapa proposta?"></label>
+        <div class="f"><div class="wz-field-row"><span>Opções</span><span class="wz-hint">${r.writeIn ? "Mínimo 1" : "Mínimo 2"}</span></div>
+          <div class="wz-options">${r.options.map((o, j) => `<div class="wz-opt-row"><span class="wz-badge" aria-hidden="true">${LETTER(j)}</span><input type="text" maxlength="128" data-opt="${j}" value="${esc(o)}" placeholder="Opção ${LETTER(j)}" aria-label="Disputa ${k + 1}, opção ${LETTER(j)}"><button class="wz-icon" type="button" data-rm="${j}" aria-label="Remover opção ${LETTER(j)}" ${r.options.length <= (r.writeIn ? 1 : 2) ? "disabled" : ""}>✕</button></div>`).join("")}</div>
+          <button class="wz-link wz-addopt" type="button" ${r.options.length >= N.MAX_OPTIONS ? "disabled" : ""}>+ Adicionar opção</button></div>
+        <div class="wz-toggles">
+          <div class="wz-toggle-row"><div><div class="wz-toggle-title">Por ordem de preferência</div><div class="wz-toggle-sub">O eleitor ordena as opções que quiser, da preferida para a menos preferida. Sem isto, escolhe uma.</div></div><label class="wz-switch" aria-label="Disputa ${k + 1}: por ordem de preferência"><input type="checkbox" data-k="ranked" ${r.ranked ? "checked" : ""}><span></span></label></div>
+          <div class="wz-toggle-row"><div><div class="wz-toggle-title">Permitir outro nome</div><div class="wz-toggle-sub">O eleitor pode escrever um nome que não está entre as opções.</div></div><label class="wz-switch" aria-label="Disputa ${k + 1}: permitir outro nome"><input type="checkbox" data-k="writeIn" ${r.writeIn ? "checked" : ""}><span></span></label></div>
+        </div>`;
+      el.querySelector('[data-k="q"]').addEventListener("input", (e) => { r.q = e.target.value; preview(); });
+      el.querySelectorAll("[data-opt]").forEach((inp) => inp.addEventListener("input", () => { r.options[+inp.dataset.opt] = inp.value; preview(); }));
+      el.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { r.options.splice(+b.dataset.rm, 1); renderRaces(); }));
+      el.querySelector(".wz-addopt").addEventListener("click", () => { r.options.push(""); renderRaces(); [...$("cRaces").children[k].querySelectorAll("[data-opt]")].at(-1).focus(); });
+      el.querySelectorAll('input[type=checkbox][data-k]').forEach((inp) => inp.addEventListener("change", () => { r[inp.dataset.k] = inp.checked; renderRaces(); }));
+      el.querySelector(".wz-del")?.addEventListener("click", () => { races.splice(k, 1); renderRaces(); });
       box.append(el);
     });
     $("cRaceAdd").disabled = races.length >= N.MAX_RACES;
+    preview();
   };
-  $("cRaceAdd").addEventListener("click", () => { races.push({ q: "", kind: "simples", writeIn: false, options: "" }); renderRaces(); });
-  renderRaces();
-  // ---- eleitores
-  let rows = [{ name: "", contact: "" }, { name: "", contact: "" }, { name: "", contact: "" }];
+  $("cRaceAdd").addEventListener("click", () => { races.push({ q: "", ranked: false, writeIn: false, options: ["", ""] }); renderRaces(); $("cRaces").lastElementChild.querySelector('[data-k="q"]').focus(); });
+
+  // ---- passo 3: eleitores (como antes)
   const render = () => {
     const tb = $("cRows"); tb.innerHTML = "";
     rows.forEach((r, i) => {
       const tr = document.createElement("tr");
       tr.innerHTML = `<td class="num">${i + 1}</td><td><input type="text" maxlength="128" aria-label="Nome do eleitor ${i + 1}" value="${esc(r.name)}"></td><td><input type="text" maxlength="80" aria-label="Contato do eleitor ${i + 1}" value="${esc(r.contact)}" placeholder="(31) 99999-0000 ou nome@exemplo.com"></td><td class="del"><button class="x" type="button" aria-label="Excluir eleitor ${i + 1}">✕</button></td>`;
       const [n, c] = tr.querySelectorAll("input"), d = tr.querySelector("button");
-      n.addEventListener("input", () => { r.name = n.value; syncLimit(); }); c.addEventListener("input", () => { r.contact = c.value; });
+      n.addEventListener("input", () => { r.name = n.value; syncLimit(); preview(); }); c.addEventListener("input", () => { r.contact = c.value; });
       d.disabled = rows.length <= 1; d.addEventListener("click", () => { rows.splice(i, 1); render(); });
       tb.append(tr);
     });
-    $("cAdd").disabled = rows.length >= N.MAX_LIMIT; syncLimit();
+    $("cAdd").disabled = rows.length >= N.MAX_LIMIT; syncLimit(); preview();
   };
-  const syncLimit = () => { $("cLimit").hidden = rows.filter((r) => r.name.trim() || r.contact.trim()).length <= N.FREE_LIMIT; };
-  $("cAdd").addEventListener("click", () => { rows.push({ name: "", contact: "" }); render(); });
+  const syncLimit = () => { $("cLimit").hidden = voters().length <= N.FREE_LIMIT; };
+  $("cAdd").addEventListener("click", () => { rows.push({ name: "", contact: "" }); render(); $("cRows").lastElementChild.querySelector("input").focus(); });
   const known = () => new Set(rows.filter((r) => r.name.trim()).map((r) => r.name.trim().toLowerCase()));
-  const preview = () => {
+  const importPreview = () => {
     const l = parseList($("cImportText").value), k = known(), fresh = l.filter((g) => !k.has(g.name.toLowerCase())), dup = l.length - fresh.length;
-    const total = rows.filter((r) => r.name.trim() || r.contact.trim()).length + fresh.length;
+    const total = voters().length + fresh.length;
     $("cImportPreview").textContent = l.length ? l.length + (l.length === 1 ? " pessoa lida" : " pessoas lidas") + ": " + l.slice(0, 4).map((g) => g.name + (g.contact ? " (" + g.contact + ")" : "")).join(" · ") + (l.length > 4 ? " · …" : "") +
       (dup ? ". " + dup + (dup === 1 ? " já estava" : " já estavam") + " na lista e não " + (dup === 1 ? "será incluída" : "serão incluídas") + " de novo." : "") + (total > N.MAX_LIMIT ? " No máximo " + N.MAX_LIMIT + " eleitores." : "") : "";
     $("cImportUse").disabled = !fresh.length || total > N.MAX_LIMIT; return fresh;
   };
   $("cImportOpen").addEventListener("click", () => { $("cImport").hidden = false; $("cImportText").focus(); });
   $("cImportCancel").addEventListener("click", () => { $("cImport").hidden = true; });
-  $("cImportText").addEventListener("input", preview);
+  $("cImportText").addEventListener("input", importPreview);
   $("cImportUse").addEventListener("click", () => {
-    const fresh = preview(); if (!fresh.length) return;
-    rows = rows.filter((r) => r.name.trim() || r.contact.trim()).concat(fresh);
+    const fresh = importPreview(); if (!fresh.length) return;
+    rows = voters().concat(fresh);
     $("cImport").hidden = true; $("cImportText").value = ""; render();
   });
   $("cFileBtn").addEventListener("click", () => $("cFile").click());
   $("cFile").addEventListener("change", async () => {
     const f = $("cFile").files[0]; if (!f) return;
-    let text = await f.text(); if (text.includes("\uFFFD")) text = new TextDecoder("windows-1252").decode(await f.arrayBuffer());
-    $("cImport").hidden = false; $("cImportText").value = text.replace(/^\uFEFF/, ""); preview(); $("cFile").value = "";
+    let text = await f.text(); if (text.includes("�")) text = new TextDecoder("windows-1252").decode(await f.arrayBuffer());
+    $("cImport").hidden = false; $("cImportText").value = text.replace(/^﻿/, ""); importPreview(); $("cFile").value = "";
   });
-  render();
-  const err = (t) => { $("cErr").hidden = !t; $("cErr").textContent = t || ""; };
+  document.querySelectorAll('input[name="cDisplay"]').forEach((x) => x.addEventListener("change", preview));
+  // ---- passo 4
+  $("cFimOn").addEventListener("change", () => { $("cFimBox").hidden = !$("cFimOn").checked; if ($("cFimOn").checked) $("cFim").focus(); preview(); });
+  $("cFim").addEventListener("input", preview);
+  ["cTitle", "cBy"].forEach((id) => $(id).addEventListener("input", preview));
+  // a mensagem de validação some assim que o organizador mexe no formulário
+  ["input", "change"].forEach((t) => $("cWizard").addEventListener(t, () => { if (!$("cErr").hidden) err(""); }));
+
+  // ---- validação por passo
+  function check(n) {
+    err("");
+    if (n === 1) {
+      const title = $("cTitle").value.trim(), by = $("cBy").value.trim();
+      if (!title) return need($("cTitle"), "Dê um nome à eleição.");
+      if (!by) return need($("cBy"), "Digite o seu nome: ele aparece no quadro como quem organiza a eleição.");
+      if ([title, by].some((x) => utf8Len(x) > N.MAX_TEXT)) return need(utf8Len(title) > N.MAX_TEXT ? $("cTitle") : $("cBy"), "Nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
+      LSwrite((d) => { d.by = by; });
+    }
+    if (n === 2) {
+      for (const [k, r] of races.entries()) {
+        const el = $("cRaces").children[k], q = r.q.trim(), labels = r.options.map(cleanLabel);
+        if (!q) return need(el.querySelector('[data-k="q"]'), "Escreva a pergunta da disputa " + (k + 1) + ".");
+        if (utf8Len(q) > N.MAX_QUESTION) return need(el.querySelector('[data-k="q"]'), "Pergunta longa demais na disputa " + (k + 1) + ".");
+        const empty = labels.findIndex((l) => !l);
+        if (empty >= 0 && labels.filter(Boolean).length < (r.writeIn ? 1 : 2)) return need(el.querySelectorAll("[data-opt]")[empty], "A disputa " + (k + 1) + " precisa de pelo menos " + (r.writeIn ? "uma opção" : "duas opções") + ".");
+        if (empty >= 0) return need(el.querySelectorAll("[data-opt]")[empty], "Preencha ou remova a opção " + LETTER(empty) + " da disputa " + (k + 1) + ".");
+        if (labels.length < (r.writeIn ? 1 : 2)) return need(el.querySelector(".wz-addopt"), "A disputa " + (k + 1) + " precisa de pelo menos " + (r.writeIn ? "uma opção" : "duas opções") + ".");
+        const dup = labels.findIndex((l, j) => labels.findIndex((m) => m.toLowerCase() === l.toLowerCase()) !== j);
+        if (dup >= 0) return need(el.querySelectorAll("[data-opt]")[dup], "A opção " + LETTER(dup) + " repete outra opção da disputa " + (k + 1) + ".");
+        const long = labels.findIndex((l) => utf8Len(l) > N.MAX_TEXT);
+        if (long >= 0) return need(el.querySelectorAll("[data-opt]")[long], "Opção longa demais na disputa " + (k + 1) + ".");
+      }
+    }
+    if (n === 3) {
+      rows = voters(); if (!rows.length) rows = [{ name: "", contact: "" }]; render();
+      const names = voters().map((r) => r.name.trim()), inputs = () => [...$("cRows").querySelectorAll("tr")].map((tr) => tr.querySelector("input"));
+      if (!names.length) return need(inputs()[0], "Inclua pelo menos um eleitor.");
+      const blank = names.findIndex((x) => !x);
+      if (blank >= 0) return need(inputs()[blank], "Dê um nome a cada eleitor (ou exclua as linhas vazias).");
+      if (names.length > N.FREE_LIMIT && !$("cCode").value.trim()) return need($("cCode"), "A demonstração vai até " + N.FREE_LIMIT + " eleitores. Para mais, informe um código de liberação.");
+      const long = names.findIndex((x) => utf8Len(x) > N.MAX_TEXT);
+      if (long >= 0) return need(inputs()[long], "Nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
+      const dup = names.findIndex((x, j) => names.findIndex((y) => y.toLowerCase() === x.toLowerCase()) !== j);
+      if (dup >= 0) return need(inputs()[dup], "Há dois eleitores com o mesmo nome; diferencie-os.");
+    }
+    if (n === 4 && $("cFimOn").checked) {
+      const v = $("cFim").value, t = v ? new Date(v).getTime() : NaN;
+      if (!(t > Date.now() + 60e3)) return need($("cFim"), "Escolha um encerramento no futuro (ou desligue esta opção).");
+    }
+    return true;
+  }
+  const fimOf = () => ($("cFimOn").checked && $("cFim").value ? new Date($("cFim").value).getTime() : undefined);
+  function review() {
+    const sp = specOf(false), vs = voters(), display = document.querySelector('input[name="cDisplay"]:checked').value, fim = fimOf();
+    const dd = (t, d) => `<dt>${t}</dt><dd>${d}</dd>`;
+    $("cReview").innerHTML = dd("Eleição", esc($("cTitle").value.trim())) + dd("Organização", esc($("cBy").value.trim())) +
+      dd(sp.length === 1 ? "Disputa" : sp.length + " disputas", `<ol>${sp.map((r) => `<li><b>${esc(r.q)}</b>: ${esc(r.options.map((o) => o.label).join(", "))}${r.writeIn ? ", ou outro nome" : ""} <span class="muted">(${r.kind === "ordenada" ? "por ordem de preferência" : "uma escolha"})</span></li>`).join("")}</ol>`) +
+      dd(vs.length === 1 ? "1 eleitor" : vs.length + " eleitores", esc(vs.map((v) => v.name.trim()).join(", "))) +
+      dd("No quadro", display === "nomes" ? "os nomes de quem votou" : "só códigos (sem nomes)") +
+      dd("Encerramento", fim ? fmtDT(fim) + ", sozinha" : "pelo botão, no painel do organizador");
+  }
+  function show(n) {
+    step = n;
+    $("cWelcome").hidden = n !== 0; $("cWizard").hidden = n === 0;
+    document.body.classList.toggle("wz-wide", n !== 0);
+    if (n === 0) return;
+    document.querySelectorAll("#viewCreate .wz-step").forEach((x) => { x.hidden = +x.dataset.step !== n; });
+    document.querySelectorAll("#cSteps li").forEach((li) => { const k = +li.dataset.n; li.classList.toggle("done", k < n); if (k === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+    $("cStepTitle").textContent = STEPS[n][0]; $("cStepSub").textContent = STEPS[n][1];
+    $("cNext").hidden = n === 5; $("cGo").hidden = n !== 5;
+    if (n === 5) review();
+    err(""); preview();
+  }
+  $("cStart").addEventListener("click", () => { show(1); $("cTitle").focus(); });
+  $("cBack").addEventListener("click", () => { show(step - 1); window.scrollTo({ top: 0 }); });
+  $("cNext").addEventListener("click", () => { if (check(step)) { show(step + 1); window.scrollTo({ top: $("cWizard").offsetTop - 20 }); } });
+  // os passos já feitos podem ser revisitados pelo indicador
+  document.querySelectorAll("#cSteps li").forEach((li) => li.addEventListener("click", () => { const k = +li.dataset.n; if (k < step) show(k); }));
+
   $("cTitle").value = "Eleição de " + new Date().toLocaleDateString("pt-BR");
   $("cBy").value = LSread().by || "";
-  const need = (el, msg) => { el.classList.add("missing"); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus(); el.addEventListener("input", () => el.classList.remove("missing"), { once: true }); return err(msg); };
+  renderRaces(); render(); show(0);
+
   $("cGo").addEventListener("click", async () => {
-    err("");
-    const title = $("cTitle").value.trim(), by = $("cBy").value.trim();
-    rows = rows.filter((r) => r.name.trim() || r.contact.trim()); render();
-    if (!title) return need($("cTitle"), "Dê um nome à eleição.");
-    if (!by) return need($("cBy"), "Digite o seu nome: ele aparece no quadro como quem organiza a eleição.");
-    LSwrite((d) => { d.by = by; });
-    if ([title, by].some((x) => utf8Len(x) > N.MAX_TEXT)) return err("Nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
-    // disputas
-    const spec = [];
-    for (const [k, r] of races.entries()) {
-      const q = r.q.trim(), labels = r.options.split(/\r?\n/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-      const inputs = $("cRaces").children[k].querySelectorAll("input[type=text], textarea");
-      if (!q) return need(inputs[0], "Dê um nome à disputa " + (k + 1) + ".");
-      if (labels.length < (r.writeIn ? 1 : 2)) return need(inputs[1], "A disputa " + (k + 1) + " precisa de pelo menos " + (r.writeIn ? "uma opção" : "duas opções") + ".");
-      if (labels.length > N.MAX_OPTIONS) return need(inputs[1], "No máximo " + N.MAX_OPTIONS + " opções por disputa.");
-      if (new Set(labels.map((x) => x.toLowerCase())).size !== labels.length) return need(inputs[1], "Há uma opção repetida na disputa " + (k + 1) + ".");
-      if (labels.some((x) => utf8Len(x) > N.MAX_TEXT) || utf8Len(q) > N.MAX_QUESTION) return need(inputs[1], "Texto longo demais na disputa " + (k + 1) + ".");
-      spec.push({ race: "r" + (k + 1), q, kind: r.kind, options: labels.map((label, j) => ({ id: "o" + (j + 1), label })), writeIn: !!r.writeIn });
-    }
-    const names = rows.map((r) => r.name.trim());
-    if (!names.length) return err("Inclua pelo menos um eleitor.");
-    const code = $("cCode").value.trim();
-    if (names.length > N.FREE_LIMIT && !code) return err("A demonstração vai até " + N.FREE_LIMIT + " eleitores. Para mais, informe um código de liberação.");
-    if (names.some((x) => !x)) return err("Dê um nome a cada eleitor (ou exclua as linhas vazias).");
-    if (names.some((x) => utf8Len(x) > N.MAX_TEXT)) return err("Há um nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
-    if (new Set(names.map((x) => x.toLowerCase())).size !== names.length) return err("Há dois eleitores com o mesmo nome; diferencie-os.");
-    const fimV = $("cFim").value, fim = fimV ? new Date(fimV).getTime() : undefined;
-    if (fim !== undefined && !(fim > Date.now() + 60e3)) return need($("cFim"), "O encerramento previsto precisa ser no futuro.");
-    $("cGo").disabled = true;
+    for (let n = 1; n <= 4; n++) if (!check(n)) { show(n); check(n); return; }
+    const title = $("cTitle").value.trim(), by = $("cBy").value.trim(), spec = specOf(false), vs = voters(), names = vs.map((r) => r.name.trim());
+    const code = $("cCode").value.trim(), fim = fimOf();
+    $("cGo").disabled = true; $("cGo").textContent = "Criando eleição…";
     try {
       const e = b64u(N.randBytes(16)), m = N.hex(N.randBytes(32)), adm = N.deriveAdmin(m), key = await aesKey(adm.kr);
       const display = document.querySelector('input[name="cDisplay"]:checked').value;
-      const voters = [];
-      for (let i = 0; i < rows.length; i++) voters.push({ i: i + 1, f: N.fingerprint(adm.voterSecret(i + 1)), name: names[i], priv: await sealPriv(key, { name: names[i], contact: rows[i].contact.trim() }) });
-      const body = { title, by, display, th: adm.th, races: spec, voters, fim, liberacao: code || undefined };
+      const list = [];
+      for (let i = 0; i < vs.length; i++) list.push({ i: i + 1, f: N.fingerprint(adm.voterSecret(i + 1)), name: names[i], priv: await sealPriv(key, { name: names[i], contact: vs[i].contact.trim() }) });
+      const body = { title, by, display, th: adm.th, races: spec, voters: list, fim, liberacao: names.length > N.FREE_LIMIT ? code || undefined : undefined };
       const r = await fetch(API + e + "/criar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error ? srvErr(j.error) : "O servidor recusou a criação.");
       LSwrite((d) => { d.sessions = d.sessions || {}; d.sessions[e] = { title, link: adminLink(e, m), backedUp: false, me: $("cMe").value.trim(), created: Date.now() }; });
       location.hash = "e=" + e + "&a=" + m;
-    } catch (x) { err(x.message); $("cGo").disabled = false; }
+    } catch (x) { err(x.message); $("cGo").disabled = false; $("cGo").textContent = "Criar eleição"; }
   });
   const ss = Object.entries(LSread().sessions || {}).sort((a, b) => b[1].created - a[1].created);
   if (ss.length) {
@@ -984,19 +1227,8 @@ function viewVoter() {
   const rcKey = "rc:" + eid + ":" + f;
   const sel = new Map(); // disputa → { skip: bool, choices: [...] } ; ausente = ainda não escolheu
   let step = "cedula", busy = false, voteErr = "";
-  $("vBoard").href = BASE + "#e=" + eid;
   const receipt = () => LSread()[rcKey] || null;
 
-  function raceHtml(race) {
-    const s = sel.get(race.race), ch = s?.choices || [], ranked = race.kind === "ordenada";
-    const rankOf = (c) => ch.findIndex((x) => (c.option ? x.option === c.option : x.write_in === c.write_in));
-    const opts = race.options.map((o) => { const k = rankOf({ option: o.id }); return `<button class="choice" type="button" data-race="${race.race}" data-opt="${esc(o.id)}" aria-pressed="${k >= 0}">${ranked && k >= 0 ? `<span class="rank">${k + 1}º</span> ` : ""}${esc(o.label)}</button>`; }).join("");
-    const wis = ch.filter((c) => c.write_in).map((c) => `<button class="choice" type="button" data-race="${race.race}" data-wi="${esc(c.write_in)}" aria-pressed="true">${ranked ? `<span class="rank">${rankOf(c) + 1}º</span> ` : ""}«${esc(c.write_in)}» <small>(outro nome; toque para tirar)</small></button>`).join("");
-    const wiBox = race.writeIn && !ch.some((c) => c.write_in) ? `<div class="row wi"><input type="text" maxlength="100" placeholder="Outro nome" data-wiin="${race.race}" aria-label="Outro nome em ${esc(race.q)}"><button class="btn small" type="button" data-wiadd="${race.race}">${ranked ? "Incluir na ordem" : "Votar neste nome"}</button></div>` : "";
-    return `<div class="race" data-r="${race.race}"><p class="question">${esc(race.q)}</p><p class="small muted">${esc(kindText(race))}${ranked ? ". Toque nos nomes na ordem da sua preferência; toque de novo para tirar." : ""}</p>` +
-      `<div class="choices">${opts}${wis}</div>${wiBox}` +
-      `<div class="row"><button class="choice abst" type="button" data-blank="${race.race}" aria-pressed="${!!s && !s.skip && !ch.length}">Em branco</button><button class="choice abst" type="button" data-skip="${race.race}" aria-pressed="${!!s?.skip}">Não votar nesta disputa</button></div></div>`;
-  }
   function bindBallot(st) {
     const E = st.election, cur = $("vCurrent"), raceOf = (id) => E.races.find((r) => r.race === id);
     const get = (id) => { const s = sel.get(id); return s && !s.skip ? s : { skip: false, choices: [] }; };
@@ -1066,9 +1298,7 @@ function viewVoter() {
     if (board.missing) { $("fatal").hidden = false; $("fatal").textContent = "Eleição não encontrada: o link está errado ou o quadro já foi apagado."; return; }
     if (!st?.election) return;
     const E = st.election, me = st.roll.get(f), onList = st.frozen ? st.frozen.has(f) : !!me;
-    $("vTitle").textContent = E.title;
-    $("vHello").innerHTML = onList ? "Olá" + (me?.name ? ", <b>" + esc(me.name) + "</b>" : "") + ". Este é o seu link pessoal; não o encaminhe." + (E.display === "digitais" ? ` <span class="small muted">Seu código no quadro: <span class="mono">${N.voterCode(f)}</span></span>` : "") : "<b>Este link não está na lista de eleitores desta eleição.</b>";
-    $("vSecrecy").textContent = SECRECY;
+    $("vHead").innerHTML = voterHeadHtml(E.title, onList ? helloHtml(me?.name, E.display, f) : "<b>Este link não está na lista de eleitores desta eleição.</b>", BASE + "#e=" + eid);
     const [cls, txt] = checkText(); $("vCheck").textContent = txt; $("vCheck").style.color = cls === "bad" ? "var(--bad)" : "";
     const cur = $("vCurrent"), paperOnBoard = st.papers.get(f), rc = receipt();
     $("vReceipt").hidden = !rc || !paperOnBoard;
@@ -1087,8 +1317,7 @@ function viewVoter() {
       $("vSend").addEventListener("click", () => send(st));
       $("vBack").addEventListener("click", () => { step = "cedula"; render(); });
     } else {
-      cur.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Sua cédula</h2><span class="pill on">${st.papers.size} de ${st.N} votaram</span></div><p class="small muted">${E.races.length === 1 ? "Uma disputa." : E.races.length + " disputas."}${fim}</p>` +
-        E.races.map(raceHtml).join("") + `<div class="row"><button class="btn primary" id="vReview" type="button">Revisar o voto</button></div>` + (voteErr ? `<div class="msg bad">${esc(voteErr)}</div>` : "");
+      cur.innerHTML = ballotCardHtml(E, sel, { voted: st.papers.size, N: st.N, fim, err: voteErr });
       bindBallot(st);
     }
     const h = resultsHtml(st); $("vResults").hidden = !h; $("vResultsList").innerHTML = h;

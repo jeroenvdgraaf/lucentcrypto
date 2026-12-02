@@ -128,16 +128,18 @@ footer { color: var(--muted); }
 '''
 
 # Estilo «vidro» (tela do eleitor), para as vistas de quem participa. SEL é o seletor da vista.
-def glass(sel):
+# page=False: só os elementos dentro de SEL (por exemplo, a prévia da cédula num celular desenhado na página
+# do organizador), sem mudar o fundo da página.
+def glass(sel, page=True):
     on = f"body:has({sel}:not([hidden]))"
-    return f'''
+    return (f'''
 {on} {{ background: #f6efe6; color: #1f1d1a; font-family: var(--glass); }}
 {on} .pbg-grid {{ background-image: linear-gradient(to right, rgba(120,100,75,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,100,75,.07) 1px, transparent 1px); background-size: 64px 64px; opacity: .55; }}
 {on} .pbg-vig {{ inset: -40px; background: radial-gradient(closest-side, rgba(0,0,0,.02), rgba(0,0,0,.22)); opacity: .35; }}
 {on} .pbg-glow {{ filter: blur(42px); background: rgba(210,170,120,.7); }}
 {on} .pbg-glow.g1 {{ left: -120px; top: -120px; }} {on} .pbg-glow.g2 {{ right: -140px; bottom: -140px; }}
 {on} .pfm {{ color: #6f5c45; opacity: .18; }}
-{on} .danger {{ border-radius: 16px; border: 1px solid rgba(139,115,85,.25); border-left: 4px solid var(--warn); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.08); }}
+{on} .danger {{ border-radius: 16px; border: 1px solid rgba(139,115,85,.25); border-left: 4px solid var(--warn); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.08); }}''' if page else "\n") + f'''
 {sel} .choice, {sel} h3 {{ font-family: var(--glass); }}
 {sel} .panel, {sel} .card {{ border-radius: 22px; border: 1px solid rgba(139,115,85,.25); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 26px 26px 24px; }}
 {sel} h2 {{ font-family: var(--glass); font-weight: 800; }}
@@ -182,7 +184,81 @@ button.toggle[aria-pressed="true"] { background: var(--accent); border-color: va
     ("votacao/index.html", "votacao",
      ["C = (r·G, v·G + r·H)", "Σ<sub>i</sub> C<sub>i</sub>", "v ∈ {0, 1}", "log<sub>G</sub> A = log<sub>H</sub> B"], ["#viewJoin", "#viewVoter"], ""),
     ("votacao-ng/index.html", "votacao",
-     ["c = r·α + Σ<sub>j</sub> m<sup>j</sup>·β<sub>j</sub>", "C<sub>j</sub> = m·C<sub>j−1</sub> + t<sub>j</sub>·h", "P<sub>j</sub> = Σ<sub>i</sub> m<sub>i</sub><sup>j</sup>", "Σ<sub>i</sub> c<sub>i</sub> = r⁺·α + Σ<sub>j</sub> P<sub>j</sub>·β<sub>j</sub>"], ["#viewVoter"], ""),
+     ["c = r·α + Σ<sub>j</sub> m<sup>j</sup>·β<sub>j</sub>", "C<sub>j</sub> = m·C<sub>j−1</sub> + t<sub>j</sub>·h", "P<sub>j</sub> = Σ<sub>i</sub> m<sub>i</sub><sup>j</sup>", "Σ<sub>i</sub> c<sub>i</sub> = r⁺·α + Σ<sub>j</sub> P<sub>j</sub>·β<sub>j</sub>"], ["#viewVoter", ("#ngPhone", False)], """
+/* Criar a eleição: o fluxo do administrador de Gabriel (AdminFlow): início, passos e a prévia no celular */
+body.wz-wide > .wrap { max-width: 1240px; }
+.wz-tag { font: 700 .65rem var(--mono); letter-spacing: .08em; color: var(--accent); display: inline-block; }
+.wz-subtle { color: var(--muted); margin: 0; line-height: 1.6; font-size: 1.02rem; max-width: 62ch; }
+.panel.wz-welcome { padding: 72px 70px; gap: 18px; }
+.wz-hero { font: 700 3rem/1.05 var(--display); margin: 0; }
+.wz-grid { display: flex; gap: 56px; align-items: flex-start; }
+.panel.wz-card { flex: 1.1; min-width: 0; padding: 48px; gap: 18px; }
+.wz-title { font: 700 2.2rem/1.1 var(--display); margin: 0; }
+.wz-steps { list-style: none; margin: 4px 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; border-bottom: 1px solid var(--line-soft); font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: #b0a89c; }
+.wz-steps li { padding-bottom: 8px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.wz-steps li span { margin-right: 3px; }
+.wz-steps li.done { color: var(--accent); cursor: pointer; } .wz-steps li.done span::after { content: " ✓"; }
+.wz-steps li[aria-current="step"] { color: var(--ink); border-color: var(--accent); }
+.wz-step { display: grid; gap: 22px; }
+.wz-races { display: grid; gap: 18px; }
+.wz-race { border: 1px solid var(--line-soft); background: var(--surface); padding: 22px; display: grid; gap: 20px; }
+.wz-race-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.wz-race-head b { font: 400 1.25rem var(--display); }
+.wz-field-row { display: flex; justify-content: space-between; align-items: baseline; }
+.wz-field-row > span:first-child { font-weight: 800; font-size: .7rem; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.wz-hint { font: .7rem var(--mono); color: #b0a89c; }
+.wz-options { display: grid; gap: 12px; }
+.wz-opt-row { display: flex; align-items: center; gap: 14px; }
+.wz-opt-row input { flex: 1; min-width: 0; }
+.wz-badge { width: 28px; flex: none; font: italic 400 1.35rem var(--display); color: var(--accent); }
+.wz-icon { flex: none; width: 40px; height: 40px; border: 1px solid var(--line-soft); background: var(--surface); color: var(--muted); border-radius: 10px; font-weight: 900; cursor: pointer; }
+.wz-icon:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .wz-icon:disabled { opacity: .35; cursor: not-allowed; }
+.wz-link { justify-self: start; border: 0; background: transparent; padding: 0; font: 800 14px var(--body); color: var(--ink); cursor: pointer; }
+.wz-link:hover:not(:disabled) { color: var(--accent); } .wz-link:disabled { opacity: .4; cursor: not-allowed; }
+.wz-toggles { border: 1px solid var(--line-soft); }
+.wz-toggle-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 16px; border-top: 1px solid var(--line-soft); }
+.wz-toggles .wz-toggle-row:first-child { border-top: 0; }
+.wz-step > .wz-toggle-row { border: 1px solid var(--line-soft); background: var(--field); }
+.wz-toggle-title { font-weight: 900; } .wz-toggle-sub { color: var(--muted); font-size: .9rem; margin-top: 2px; line-height: 1.35; max-width: 52ch; }
+.wz-switch { position: relative; flex: none; width: 48px; height: 28px; display: inline-block; cursor: pointer; }
+.wz-switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.wz-switch span { position: absolute; inset: 0; background: #eae7e1; border: 1px solid var(--line); border-radius: 999px; transition: .15s ease; pointer-events: none; }
+.wz-switch span::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 50%; transform: translateY(-50%); background: #fff; border: 1px solid var(--line); border-radius: 999px; transition: .15s ease; }
+.wz-switch input:checked + span { background: rgba(139,115,85,.25); border-color: var(--accent); }
+.wz-switch input:checked + span::before { transform: translate(20px, -50%); border-color: var(--accent); }
+.wz-switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wz-soon { padding: 12px 14px; border-radius: 10px; background: rgba(139,115,85,.08); color: var(--accent-dark); font-size: .88rem; line-height: 1.45; }
+.wz-actions { display: flex; gap: 14px; margin-top: 6px; }
+.wz-actions .btn { padding: 18px 22px; }
+.wz-review { display: grid; grid-template-columns: minmax(110px, 160px) 1fr; gap: 14px 20px; margin: 0; }
+.wz-review dt { font-weight: 800; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); padding-top: 3px; }
+.wz-review dd { margin: 0; } .wz-review ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.wz-preview { flex: 0 0 360px; position: sticky; top: 24px; }
+.wz-phone { width: 360px; height: 720px; background: #0f0f10; border: 12px solid #1c1c1e; border-radius: 48px; box-shadow: 0 40px 100px -20px rgba(0,0,0,.30); overflow: hidden; display: flex; flex-direction: column; }
+.wz-notch { width: 42%; height: 26px; background: rgba(255,255,255,.08); margin: 0 auto; border-radius: 0 0 15px 15px; flex: none; }
+.wz-status { display: flex; justify-content: space-between; align-items: center; padding: 6px 18px; font: 600 .75rem var(--glass); color: rgba(255,255,255,.9); flex: none; }
+.wz-icons svg { height: 10px; fill: currentColor; margin-left: 5px; }
+.wz-screen { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 14px 12px 18px; display: grid; gap: 14px; align-content: start; font: 15px/1.55 var(--glass); color: #1f1d1a;
+  background-color: #f6efe6; background-image: linear-gradient(to right, rgba(120,100,75,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,100,75,.07) 1px, transparent 1px); background-size: 64px 64px; }
+.wz-screen::-webkit-scrollbar { display: none; }
+#ngPhone .panel { padding: 18px 16px 16px; gap: 12px; box-shadow: 0 12px 26px rgba(0,0,0,.08); backdrop-filter: none; -webkit-backdrop-filter: none; } /* the blur would pick up the dark phone frame */
+#ngPhone .question { font-size: 18px; }
+.wz-homebar { height: 5px; width: 110px; background: rgba(255,255,255,.25); margin: 14px auto; border-radius: 999px; flex: none; }
+.wz-cap { margin-top: 16px; max-width: 360px; }
+@media (max-width: 1100px) {
+  .wz-grid { flex-direction: column; gap: 40px; }
+  .wz-preview { position: static; flex: none; align-self: center; }
+}
+@media (max-width: 700px) {
+  .panel.wz-welcome { padding: 28px 22px; } .wz-hero { font-size: 1.8rem; }
+  .panel.wz-card { padding: 22px 18px; } .wz-title { font-size: 1.6rem; }
+  .wz-steps { gap: 6px 12px; }
+  .wz-race { padding: 16px 14px; } .wz-opt-row { gap: 8px; }
+  .wz-phone { width: 100%; max-width: 340px; height: 680px; }
+  .wz-actions { flex-direction: column-reverse; gap: 10px; } .wz-actions .btn { width: 100%; justify-content: center; }
+  .wz-review { grid-template-columns: 1fr; gap: 4px; } .wz-review dd { margin-bottom: 10px; }
+}
+"""),
     ("LucentSorteios.html", "sorteios",
      ["C = SHA-256(spec)", "seed = SHA-256(C ‖ beacon)", "r = SHA-256(seed ‖ j)", "i = r mod n"], [], ""),
     ("embaralhamento/index.html", "embaralhamento",
@@ -234,7 +310,7 @@ def apply(path, key, formulas, glass_views, extra):
     s = re.sub(r"/\* STYLE-BEGIN.*?/\* STYLE-END \*/\n", "", s, flags=re.S)
     s = re.sub(r"/\* PAPER-BEGIN.*?/\* PAPER-END \*/\n", "", s, flags=re.S)  # do piloto
     rules = ("/* STYLE-BEGIN (design de Gabriel; gerado por tools/apply-style.py) */" + PAPER
-             + "".join(glass(g) for g in glass_views) + extra + "/* STYLE-END */\n")
+             + "".join(glass(g) if isinstance(g, str) else glass(*g) for g in glass_views) + extra + "/* STYLE-END */\n")
     i = s.index("</style>"); s = s[:i] + rules + s[i:]
     # 3. fundo
     s = re.sub(r"<!-- STYLE-BG -->.*?<!-- /STYLE-BG -->\n", "", s, flags=re.S)
