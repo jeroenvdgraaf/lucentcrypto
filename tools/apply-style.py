@@ -181,6 +181,8 @@ button.toggle[aria-pressed="true"] { background: var(--accent); border-color: va
 """),
     ("votacao/index.html", "votacao",
      ["C = (r·G, v·G + r·H)", "Σ<sub>i</sub> C<sub>i</sub>", "v ∈ {0, 1}", "log<sub>G</sub> A = log<sub>H</sub> B"], ["#viewJoin", "#viewVoter"], ""),
+    ("votacao-ng/index.html", "votacao",
+     ["c = r·α + Σ<sub>j</sub> m<sup>j</sup>·β<sub>j</sub>", "C<sub>j</sub> = m·C<sub>j−1</sub> + t<sub>j</sub>·h", "P<sub>j</sub> = Σ<sub>i</sub> m<sub>i</sub><sup>j</sup>", "Σ<sub>i</sub> c<sub>i</sub> = r⁺·α + Σ<sub>j</sub> P<sub>j</sub>·β<sub>j</sub>"], ["#viewVoter"], ""),
     ("LucentSorteios.html", "sorteios",
      ["C = SHA-256(spec)", "seed = SHA-256(C ‖ beacon)", "r = SHA-256(seed ‖ j)", "i = r mod n"], [], ""),
     ("embaralhamento/index.html", "embaralhamento",

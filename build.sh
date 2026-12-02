@@ -5,6 +5,7 @@
 #   /                -> site/index.html   (Cloudflare Workers: wrangler.jsonc aponta para dist/)
 #   /sorteios/       -> LucentSorteios.html
 #   /amigo-oculto/   -> amigo-oculto/index.html
+#   /votacao-ng/     -> votacao-ng/ (eleição com códigos de Newton–Girard, spec/VOTACAO-NG.md)
 #   /spec/, /verifier/ -> especificação, vetores e verificador (Apache-2.0)
 # Uso: ./build.sh [pasta de saída]   (padrão: dist)
 set -eu
@@ -21,6 +22,7 @@ mkdir -p "$OUT/cruzamento" && cp cruzamento/index.html cruzamento/core.mjs "$OUT
 mkdir -p "$OUT/segredo" && cp segredo/index.html "$OUT/segredo/index.html"
 mkdir -p "$OUT/encrypt" && cp encrypt/index.html "$OUT/encrypt/index.html" && cp encrypt/zxcvbn.js "$OUT/encrypt/zxcvbn.js"
 mkdir -p "$OUT/votacao/vendor" && cp votacao/index.html votacao/core.mjs votacao/verifica.mjs "$OUT/votacao/" && cp votacao/vendor/noble.mjs "$OUT/votacao/vendor/"
+mkdir -p "$OUT/votacao-ng" && cp votacao-ng/index.html votacao-ng/core.mjs votacao-ng/ng.mjs votacao-ng/verifica.mjs "$OUT/votacao-ng/"   # importa /votacao/vendor/noble.mjs e /votacao/core.mjs
 mkdir -p "$OUT/en/votacao" && cp en/votacao/index.html "$OUT/en/votacao/index.html"
 mkdir -p "$OUT/en/sorteios" && cp en/sorteios/index.html "$OUT/en/sorteios/index.html"
 mkdir -p "$OUT/en/embaralhamento" && cp en/embaralhamento/index.html "$OUT/en/embaralhamento/index.html"

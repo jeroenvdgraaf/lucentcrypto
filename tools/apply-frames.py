@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Jeroen van de Graaf
 #
-# Aplica a moldura do site às seis páginas: Laboratório (Encrypt, Segredo, Amigo Oculto: barra escura, fim
+# Aplica a moldura do site às páginas: Laboratório (Encrypt, Segredo, Amigo Oculto: barra escura, fim
 # «Mais no Laboratório») e Soluções (Votação, Sorteios, Embaralhamento: cabeçalho da página inicial, fim
 # «Para usar na sua organização»). Reescreve só o que está entre os marcadores FRAME-*; pode rodar de novo.
 # Uso: python3 tools/apply-frames.py
@@ -11,6 +11,7 @@ ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..") + "/"
 LAB=[("encrypt/index.html","/encrypt/","Encrypt"),("segredo/index.html","/segredo/","Segredo"),("amigo-oculto/index.html","/amigo-oculto/","Amigo Oculto")]
 LAB_DESC={"/encrypt/":"Cifra clássica e pós-quântica, lado a lado.","/segredo/":"Divida um segredo entre pessoas de confiança.","/amigo-oculto/":"Cada um recebe o seu amigo pelo próprio link."}
 SOL=[("votacao/index.html","votacao","Votação",["Eleições com até 10.000 eleitores","Autenticação conforme o estatuto","Ata"],"Conte como é a sua eleição. Respondemos com uma proposta.","Votação segura"),
+     ("votacao-ng/index.html","votacao","Votação",["Eleições com até 10.000 eleitores","Autenticação conforme o estatuto","Ata"],"Conte como é a sua eleição. Respondemos com uma proposta.","Votação segura"),
      ("LucentSorteios.html","sorteios","Sorteios",["Seleções públicas e amostras para auditoria","Carimbo do tempo ICP-Brasil, com valor jurídico","Ata"],"Conte o que precisa ser sorteado, e para quem. Respondemos com uma proposta.","Orçamento: sorteio verificável"),
      ("embaralhamento/index.html","conformidade","Conformidade",["Publicação verificável de dados salariais","Cruzar listas sem revelar quem está nelas (PSI)","Cadeia de custódia de documentos e evidências"],"Conte o que você precisa provar, e para quem. Conversamos sobre um piloto.","Piloto: conformidade sem exposição"),
      ("cruzamento/index.html","conformidade","Conformidade",["Publicação verificável de dados salariais","Cruzar listas sem revelar quem está nelas (PSI)","Cadeia de custódia de documentos e evidências"],"Conte o que você precisa provar, e para quem. Conversamos sobre um piloto.","Piloto: conformidade sem exposição")]

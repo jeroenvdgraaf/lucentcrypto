@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 Jeroen van de Graaf -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucent Eleição · eleição verificável pela internet</title>
+<meta name="description" content="Eleição pela internet com uma ou mais disputas e uma lista fixa de eleitores: cada eleitor vota pelo celular e recebe um comprovante; na apuração, qualquer pessoa confere que as cédulas publicadas são exatamente as recebidas. Demonstração.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lucentcrypto.org/votacao-ng/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="LucentCrypto">
+<meta property="og:title" content="Lucent Eleição · eleição verificável pela internet">
+<meta property="og:description" content="Cada eleitor vota pelo celular e recebe um comprovante; qualquer pessoa confere a apuração. Demonstração.">
+<meta property="og:url" content="https://lucentcrypto.org/votacao-ng/">
+<meta property="og:image" content="https://lucentcrypto.org/og/votacao.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23fdfaf5'/%3E%3Cg fill='none' stroke='%232a2825' stroke-width='6' stroke-linejoin='round'%3E%3Cpath d='M50 9 L87 29 L87 71 L50 91 L13 71 L13 29 Z'/%3E%3Cpath d='M50 9 L50 91 M13 29 L87 71 M87 29 L13 71' stroke='%238b7355' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* STYLE-ROOT-BEGIN (design de Gabriel: paleta, tipos; só tema claro; gerado por tools/apply-style.py) */
+:root {
+  --bg: #fdfaf5;
+  --surface: #ffffff;
+  --sunk: #f6f2ea;
+  --field: #fafafa;
+  --ink: #2a2825;
+  --text: #3a3631;
+  --muted: #6d655c;
+  --line: #e0dcd4;
+  --line-soft: #eeeeee;
+  --accent: #8b7355;
+  --accent-dark: #5a4a35;
+  --accent-text: #7a6650;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(139, 115, 85, 0.10);
+  --shadow: #efebe2;
+  --ok: #4a7a55;
+  --ok-soft: rgba(80, 140, 90, 0.08);
+  --warn: #8a5a14;
+  --warn-soft: #fbf3e4;
+  --bad: #c03030;
+  --bad-soft: #fdecec;
+  --display: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --glass: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --amber: #8b7355;
+  --band-a: #f6f2ea;
+  --band-b: #fbf3e4;
+  color-scheme: light;
+}
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/libre-baskerville-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Libre Baskerville"; font-style: italic; font-weight: 400; font-display: swap; src: url(/fonts/libre-baskerville-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Libre Baskerville"; font-style: normal; font-weight: 700; font-display: swap; src: url(/fonts/libre-baskerville-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/space-grotesk-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 600; font-display: swap; src: url(/fonts/space-grotesk-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(/fonts/space-grotesk-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/fira-code-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Fira Code"; font-style: normal; font-weight: 600 900; font-display: swap; src: url(/fonts/fira-code-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400; font-display: swap; src: url(/fonts/inter-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 500 600; font-display: swap; src: url(/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 700 900; font-display: swap; src: url(/fonts/inter-latin-800-normal.woff2) format("woff2"); }
+/* STYLE-ROOT-END */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); padding: 24px max(16px, env(safe-area-inset-left, 0px)) 48px; }
+[hidden] { display: none !important; }
+.wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 18px; }
+header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+.kicker { font: 500 12px var(--mono); letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+.kicker a { color: inherit; text-decoration: none; }
+h1 { font: 800 clamp(30px, 6vw, 44px)/1.05 var(--display); letter-spacing: -.02em; margin: 4px 0 8px; }
+h1 span { color: var(--accent); }
+h2 { font: 700 20px var(--display); margin: 0; }
+h3 { font: 700 16px var(--display); margin: 0; }
+p { margin: 0; }
+.lead { color: var(--muted); max-width: 64ch; }
+.muted { color: var(--muted); }
+.small { font-size: 13.5px; }
+.mono { font-family: var(--mono); }
+.theme { text-decoration: none; font: 600 13px var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 12px; cursor: pointer; }
+.danger { display: grid; grid-template-columns: auto 1fr; gap: 12px 16px; align-items: start; background: var(--warn-soft); border: 2px solid var(--warn); border-radius: 14px; padding: 14px 18px; }
+.danger svg { width: 40px; height: 40px; color: var(--warn); flex: none; }
+.danger > div > b { font: 700 17px var(--display); color: var(--warn); display: block; margin-bottom: 2px; }
+.danger p { font-size: 14.5px; }
+details.notice { margin-top: 8px; font-size: 13.5px; }
+details.notice summary { cursor: pointer; font-weight: 600; color: var(--warn); }
+details.notice p { margin-top: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.panel.strong { border: 2px solid var(--accent); }
+.f { display: grid; gap: 6px; }
+.f > span { font-weight: 600; font-size: 14px; }
+.f small { font-weight: 400; color: var(--muted); }
+input[type=text], textarea, select { font: inherit; width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+textarea { resize: vertical; min-height: 70px; }
+.btn { font: 600 14px var(--body); border-radius: 10px; padding: 8px 14px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.danger-btn { border-color: var(--bad); color: var(--bad); }
+.btn.small { padding: 5px 10px; font-size: 13px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.missing { border-color: var(--bad) !important; box-shadow: 0 0 0 3px var(--bad-soft); }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+table.g { width: 100%; border-collapse: collapse; }
+table.g th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 6px 6px; }
+table.g td { padding: 4px 6px; vertical-align: middle; }
+table.g td.num { width: 28px; color: var(--muted); font: 13px var(--mono); }
+table.g td.del { width: 40px; }
+.x { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; }
+label.check { display: flex; gap: 8px; align-items: baseline; font-size: 14.5px; }
+label.check input { width: auto; flex: none; }
+label.check small { color: var(--muted); }
+.radios { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.radios label { display: flex; gap: 6px; align-items: center; font-size: 14.5px; }
+.msg { border-radius: 10px; padding: 10px 12px; font-size: 14px; border: 1px solid var(--line); background: var(--bg); }
+.msg.ok { border-color: var(--ok); background: var(--ok-soft); }
+.msg.warn { border-color: var(--warn); background: var(--warn-soft); }
+.msg.bad { border-color: var(--bad); background: var(--bad-soft); }
+.import { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); display: grid; gap: 8px; }
+.pill { font: 600 11.5px var(--mono); border-radius: 99px; padding: 2px 8px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.on { border-color: var(--accent); color: var(--accent); }
+.linkbox { font: 12.5px/1.45 var(--mono); overflow-wrap: anywhere; background: var(--sunk); border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+.voters { display: grid; gap: 6px; }
+.voter { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--bg); }
+.voter .who { font-weight: 700; }
+.voter .who small { font-weight: 400; color: var(--muted); }
+.voter .row { grid-column: 1 / -1; }
+.voter.sent { border-color: var(--ok); }
+.reqs { display: grid; gap: 4px; margin: 8px 0; }
+.req { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 10px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 14px; }
+.req small { color: var(--muted); }
+.req.dup { border-color: var(--warn); }
+.req.st-recusado { opacity: .6; }
+.question { font: 700 22px/1.3 var(--display); }
+.choices { display: grid; gap: 8px; }
+.choice { font: 700 18px var(--display); padding: 14px 16px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); color: var(--ink); text-align: left; cursor: pointer; }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.choice.abst { font-weight: 600; font-size: 16px; color: var(--muted); }
+.result { display: grid; gap: 6px; }
+.bar { display: grid; grid-template-columns: minmax(110px, auto) 1fr 3ch; gap: 10px; align-items: center; font-size: 14.5px; }
+.bar .track { height: 12px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 99px; }
+.bar b { text-align: right; font-family: var(--mono); }
+.items { display: grid; gap: 10px; }
+.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; background: var(--bg); }
+.item .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.events { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 13.5px; }
+.events li { display: grid; grid-template-columns: 7ch 1fr; gap: 8px; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.events li span:first-child { font-family: var(--mono); color: var(--muted); }
+.scope { border-left: 4px solid var(--accent); }
+.scope ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+details.scope { display: block; }
+details.scope > * + * { margin-top: 14px; }
+details.scope summary { cursor: pointer; list-style: none; display: flex; gap: 10px; align-items: baseline; }
+details.scope summary::-webkit-details-marker { display: none; }
+details.scope summary::before { content: "▸"; color: var(--accent); font-size: 18px; }
+details.scope[open] summary::before { content: "▾"; }
+.events li { padding-left: 8px; padding-right: 8px; }
+.events li.v-odd { background: var(--band-a); }
+.events li.v-even { background: var(--band-b); }
+.events li.vstart { border-top: 2px solid var(--muted); }
+.events li.mine { box-shadow: inset 4px 0 0 var(--ok); }
+.events li.target { outline: 2px solid var(--accent); border-radius: 6px; }
+.disclaimer { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 8px; font-size: 14px; }
+.disclaimer h3 { color: var(--warn); }
+dialog { border: 0; border-radius: 16px; padding: 0; max-width: min(92vw, 460px); width: 100%; background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+dialog::backdrop { background: rgba(10, 20, 25, .6); }
+.qrwrap { padding: 18px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.qrbox { background: #fff; padding: 12px; border-radius: 12px; width: 100%; max-width: 360px; }
+.qrbox svg { width: 100%; height: auto; display: block; }
+footer { font-size: 13px; color: var(--muted); display: grid; gap: 6px; }
+/* telão */
+body.tela { padding: 32px; }
+body.tela .wrap { max-width: 1200px; }
+body.tela .question { font-size: clamp(28px, 4.2vw, 56px); }
+body.tela .bar { font-size: clamp(18px, 2.4vw, 32px); grid-template-columns: minmax(200px, auto) 1fr 4ch; }
+body.tela .bar .track { height: clamp(16px, 2vw, 28px); }
+.big { font: 800 clamp(36px, 7vw, 96px)/1 var(--display); }
+/* Votação NG: disputas, cédula, comprovante */
+input[type=datetime-local] { font: inherit; width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.races { display: grid; gap: 12px; }
+.race-edit { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; background: var(--bg); }
+.race { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.race .question { font-size: 19px; }
+.rank { font: 700 13px var(--mono); color: var(--accent); }
+.choice small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.row.wi input { flex: 1 1 200px; width: auto; }
+.code { font-size: 15px; letter-spacing: .06em; }
+.ok-t { color: var(--ok); } .bad-t { color: var(--bad); }
+ol.ballots { margin: 8px 0; padding-left: 28px; font-size: 14px; display: grid; gap: 2px; }
+ul.review { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+details summary.small { cursor: pointer; }
+/* FRAME-BEGIN (moldura do site: Laboratório ou Soluções; mesma em todas as páginas; design de Gabriel) */
+.lcf-bar { margin: calc(-1 * 24px) calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 24px; font-family: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: transparent; position: relative; z-index: 1; }
+.lcf-in { max-width: 1200px; margin: 0 auto; padding: 22px 24px 6px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.lcf-logo { display: inline-flex; align-items: center; gap: 15px; color: #2a2825; text-decoration: none; white-space: nowrap; }
+.lcf-logo svg { width: 30px; height: 30px; flex: none; }
+.lcf-logo span.lm { display: block; font: 800 1rem/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 4px; color: #2a2825; }
+.lcf-logo span.ls { display: block; font: 700 .6rem/1 "Space Grotesk", system-ui, sans-serif; letter-spacing: 1px; color: #8b7355; margin-top: 3px; }
+.lcf-nav { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14.5px; font-weight: 600; }
+.lcf-nav a { text-decoration: none; padding-bottom: 2px; border-bottom: 2px solid transparent; color: #6d655c; }
+.lcf-nav a:hover { color: #8b7355; }
+.lcf-nav a[aria-current="page"] { color: #2a2825; border-color: #8b7355; }
+.lcf-nav a.lcf-muted { color: #9a9083; }
+.lcf-tag { font: 700 .65rem "Fira Code", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7a6650; border: 1px solid #e0dcd4; padding: 4px 10px; background: #ffffff; }
+.lcf-btn { display: inline-flex; align-items: center; min-height: 40px; padding: 12px 18px; font-weight: 800; letter-spacing: .04em; font-size: 14px; text-decoration: none; background: #2a2825; color: #ffffff; border-radius: 0; }
+.lcf-btn:hover { background: #8b7355; }
+.lcf-end { position: relative; z-index: 1; background: #ffffff; color: #2a2825; border: 1px solid #e0dcd4; border-radius: 0; box-shadow: 20px 20px 0 #efebe2; padding: 36px 40px; display: grid; gap: 16px; }
+.lcf-end h2 { margin: 0; font: 400 1.6rem "Libre Baskerville", Georgia, serif; }
+.lcf-end .lcf-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.lcf-kick { font: 700 .65rem "Fira Code", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; color: #7a6650; margin: 0; }
+.lcf-end a.lcf-card { background: #fafafa; border: 1px solid #eeeeee; padding: 16px; text-decoration: none; color: #2a2825; display: grid; gap: 4px; }
+.lcf-end a.lcf-card:hover { border-color: #8b7355; }
+.lcf-end a.lcf-card b { font: 400 1.1rem "Libre Baskerville", Georgia, serif; } .lcf-end a.lcf-card span { color: #6d655c; font-size: 14px; }
+.lcf-end p { margin: 0; color: #6d655c; font-size: 14px; } .lcf-end p a { color: #5a4a35; }
+.lcf-solend { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: center; gap: 24px; }
+.lcf-solend ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 4px; }
+.lcf-solend .lcf-box { background: #fafafa; border: 1px solid #eeeeee; padding: 20px; display: grid; gap: 12px; justify-items: start; }
+.lcf-solend .lcf-box p { margin: 0; color: #2a2825; }
+@media (max-width: 700px) { .lcf-in { padding: 16px 16px 4px; } .lcf-end { padding: 24px 18px; box-shadow: 10px 10px 0 #efebe2; } }
+/* FRAME-END */
+/* STYLE-BEGIN (design de Gabriel; gerado por tools/apply-style.py) */
+body { background: var(--bg); color: var(--ink); font-family: var(--body); position: relative; overflow-x: hidden; }
+.pbg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.pbg-grid { position: absolute; inset: 0; background-image: radial-gradient(#e5e0d8 1px, transparent 1px); background-size: 40px 40px; opacity: .75; }
+.pbg-vig { position: absolute; inset: 0; background: radial-gradient(circle at 20% 10%, rgba(139,115,85,.10), transparent 55%), radial-gradient(circle at 80% 85%, rgba(42,40,37,.08), transparent 60%); }
+.pbg-glow { position: absolute; width: 520px; height: 520px; border-radius: 999px; filter: blur(90px); opacity: .22; }
+.pbg-glow.g1 { left: -220px; top: -220px; background: #8b7355; } .pbg-glow.g2 { right: -240px; bottom: -260px; background: #2a2825; }
+.pfm { position: absolute; color: #7a6650; opacity: .16; font: italic 400 clamp(1.25rem, 1vw + .9rem, 2.2rem)/1.18 var(--display); letter-spacing: .01em; max-width: min(560px, 44vw); user-select: none; }
+.pfm.f1 { top: 46%; left: 3%; transform: rotate(-.4deg); } .pfm.f2 { top: 60%; right: 3%; text-align: right; transform: rotate(.3deg); }
+.pfm.f3 { bottom: 16%; left: 4%; transform: rotate(-.3deg); } .pfm.f4 { bottom: 5%; right: 3%; text-align: right; transform: rotate(.3deg); opacity: .14; }
+body > :not(.pbg):not(dialog) { position: relative; z-index: 1; }
+body > .wrap { gap: 36px; }
+#themeBtn { display: none; }
+.kicker, header .fam > span { font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-text); }
+h1 { font-family: var(--display); font-weight: 400; letter-spacing: 0; line-height: 1.05; }
+h1 span { color: var(--accent); font-style: italic; }
+h2 { font-family: var(--display); font-weight: 400; letter-spacing: 0; }
+h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0; }
+.lead, header p { color: var(--muted); }
+.theme, header .fam a.lang { font: 800 13px var(--body); letter-spacing: .02em; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); padding: 12px 16px; text-decoration: none; }
+.theme:hover, header .fam a.lang:hover { border-color: var(--accent); color: var(--accent); }
+.danger { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 0; box-shadow: 12px 12px 0 var(--shadow); padding: 18px 22px; }
+.danger > div > b { font-family: var(--display); }
+.panel, .card, .box, .banner { border: 1px solid var(--line); border-radius: 0; box-shadow: 20px 20px 0 var(--shadow); background: var(--surface); }
+.panel, .card { padding: 40px 44px; }
+.tabs { gap: 10px; }
+.tab, .tabs button { font: 800 14px var(--body); letter-spacing: .02em; padding: 14px 18px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); color: var(--ink); }
+.tab:hover, .tabs button:hover { border-color: var(--accent); color: var(--accent); }
+.tab[aria-selected="true"], .tabs button[aria-selected="true"] { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+.f > span, label.f { font-family: var(--body); }
+.f > span { font-weight: 800; font-size: .7rem; line-height: 1.5; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.f > span small { font: 400 .7rem var(--mono); text-transform: none; letter-spacing: 0; color: #9a9083; margin-left: 6px; }
+input[type=text], input[type=date], input[type=number], input[type=email], input[type=tel], input[type=search], input[type=url], textarea, select {
+  border-radius: 0; border: 1px solid var(--line-soft); background: var(--field); color: var(--ink); outline: none; }
+input[type=text], input[type=date], input[type=number], input[type=email], textarea { padding: 13px 14px; }
+input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+.btn, a.btn, label.btn, button.btn, .ctl.btn { font-family: var(--body); font-weight: 800; letter-spacing: .02em; border-radius: 0; border: 1px solid var(--line); background: transparent; color: var(--ink); }
+.btn:not(.small) { padding: 13px 18px; }
+.btn:hover:not(:disabled), a.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary, a.btn.primary, button.btn.primary, button.primary { background: var(--ink); border-color: var(--ink); color: #fff; letter-spacing: .04em; border-radius: 0; }
+.btn.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.small { padding: 9px 13px; }
+.btn.danger-btn { color: var(--bad); border-color: var(--bad); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input[type=radio], input[type=checkbox] { accent-color: var(--accent); }
+.radios label, .modeopt, .choice { border-radius: 0; border-color: var(--line-soft); background: var(--field); }
+.radios label:has(input:checked), .modeopt:has(input:checked), .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.msg, .import, .linkbox, .secret, .word, pre, code, .hash, .step, .ctl, .side, .flow .stepline, .src, .partner, .svc, .sol, .card-contact, .labcards a { border-radius: 0; }
+.linkbox, .secret, .word { background: var(--field); border-color: var(--line-soft); }
+.pill, .chip, .tag, .example { border-radius: 0; font-family: var(--mono); }
+.meter-bar, .meter-bar i, .bar, .progress, .progress i { border-radius: 0; }
+table th { font-family: var(--body); }
+details.scope, details.panel { border-left-width: 1px; }
+details.scope summary::before { color: var(--accent); }
+a { color: var(--accent-dark); }
+dialog { border: 1px solid var(--line); border-radius: 0; box-shadow: 20px 20px 0 var(--shadow), 0 30px 80px rgba(0,0,0,.25); }
+dialog::backdrop { background: rgba(42, 40, 37, .45); }
+footer { color: var(--muted); }
+@media (max-width: 700px) {
+  .panel, .card { padding: 24px 18px; box-shadow: 10px 10px 0 var(--shadow); }
+  .box, .banner, .danger { box-shadow: 10px 10px 0 var(--shadow); }
+  .tab, .tabs button { flex: 1 1 auto; padding: 12px; }
+  body > .wrap { gap: 30px; }
+  .pfm { display: none; }
+}
+
+body:has(#viewVoter:not([hidden])) { background: #f6efe6; color: #1f1d1a; font-family: var(--glass); }
+body:has(#viewVoter:not([hidden])) .pbg-grid { background-image: linear-gradient(to right, rgba(120,100,75,.07) 1px, transparent 1px), linear-gradient(to bottom, rgba(120,100,75,.07) 1px, transparent 1px); background-size: 64px 64px; opacity: .55; }
+body:has(#viewVoter:not([hidden])) .pbg-vig { inset: -40px; background: radial-gradient(closest-side, rgba(0,0,0,.02), rgba(0,0,0,.22)); opacity: .35; }
+body:has(#viewVoter:not([hidden])) .pbg-glow { filter: blur(42px); background: rgba(210,170,120,.7); }
+body:has(#viewVoter:not([hidden])) .pbg-glow.g1 { left: -120px; top: -120px; } body:has(#viewVoter:not([hidden])) .pbg-glow.g2 { right: -140px; bottom: -140px; }
+body:has(#viewVoter:not([hidden])) .pfm { color: #6f5c45; opacity: .18; }
+body:has(#viewVoter:not([hidden])) .danger { border-radius: 16px; border: 1px solid rgba(139,115,85,.25); border-left: 4px solid var(--warn); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.08); }
+#viewVoter .choice, #viewVoter h3 { font-family: var(--glass); }
+#viewVoter .panel, #viewVoter .card { border-radius: 22px; border: 1px solid rgba(139,115,85,.25); background: rgba(253,250,245,.72); box-shadow: 0 18px 40px rgba(0,0,0,.10); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); padding: 26px 26px 24px; }
+#viewVoter h2 { font-family: var(--glass); font-weight: 800; }
+#viewVoter .btn, #viewVoter button { border-radius: 16px; font-family: var(--glass); }
+#viewVoter .btn.primary, #viewVoter button.primary { border: none; color: #241f19; background: linear-gradient(180deg, #f3dfc7, #e8caa6); box-shadow: 0 10px 18px rgba(0,0,0,.10); }
+#viewVoter .btn.primary:hover:not(:disabled), #viewVoter button.primary:hover:not(:disabled) { background: linear-gradient(180deg, #f6e6d2, #ecd2b3); color: #241f19; }
+#viewVoter input[type=text], #viewVoter textarea { border-radius: 14px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }
+#viewVoter .choice, #viewVoter .radios label { border-radius: 16px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }
+#viewVoter .choice:has(input:checked), #viewVoter .radios label:has(input:checked) { border-color: rgba(74,122,85,.55); background: rgba(74,122,85,.08); box-shadow: 0 0 0 2px rgba(74,122,85,.15); }
+#viewVoter input[type=radio], #viewVoter input[type=checkbox] { accent-color: #4a7a55; }
+#viewVoter .msg, #viewVoter .pill { border-radius: 12px; }
+@media (max-width: 600px) { #viewVoter .panel, #viewVoter .card { padding: 18px 16px 16px; } }
+/* STYLE-END */
+</style>
+</head>
+<body>
+<!-- STYLE-BG -->
+<div class="pbg" aria-hidden="true"><div class="pbg-grid"></div><div class="pbg-vig"></div><div class="pbg-glow g1"></div><div class="pbg-glow g2"></div>
+  <div class="pfm f1">c = r·α + Σ<sub>j</sub> m<sup>j</sup>·β<sub>j</sub></div>
+  <div class="pfm f2">C<sub>j</sub> = m·C<sub>j−1</sub> + t<sub>j</sub>·h</div>
+  <div class="pfm f3">P<sub>j</sub> = Σ<sub>i</sub> m<sub>i</sub><sup>j</sup></div>
+  <div class="pfm f4">Σ<sub>i</sub> c<sub>i</sub> = r⁺·α + Σ<sub>j</sub> P<sub>j</sub>·β<sub>j</sub></div>
+</div>
+<!-- /STYLE-BG -->
+<!-- FRAME-BAR -->
+<div class="lcf-bar lcf-sol" id="lcfBar"><div class="lcf-in">
+  <a class="lcf-logo" href="/pt/"><svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M50 5 L95 27.5 L95 72.5 L50 95 L5 72.5 L5 27.5 Z"/><path d="M50 5 L50 95 M5 27.5 L95 72.5 M95 27.5 L5 72.5"/></svg><span><span class="lm">LUCENT</span><span class="ls">CRYPTO_SYSTEMS</span></span></a>
+  <nav class="lcf-nav" aria-label="Principal"><a href="/pt/#sorteios">Sorteios</a><a href="/pt/#conformidade">Conformidade</a><a href="/pt/#votacao" aria-current="page">Votação</a><a href="/pt/#servicos">Serviços</a><a class="lcf-muted" href="/pt/#laboratorio">Laboratório</a></nav>
+  <a class="lcf-btn" href="/pt/#contato">Fale conosco</a>
+</div></div>
+<!-- /FRAME-BAR -->
+<div class="wrap">
+<header class="top" id="topHeader">
+  <div>
+    <div class="kicker">Votação segura · versão de avaliação</div>
+    <h1>Lucent <span>Eleição</span></h1>
+    <p class="lead" id="lead">Uma eleição pela internet, com até 20 eleitores (para mais, <a href="mailto:info@lucentcrypto.org?subject=Lucent%20Elei%C3%A7%C3%A3o">fale conosco</a>): uma ou mais disputas, uma lista fixa de eleitores, um período de votação. Cada eleitor vota pelo celular com um link pessoal e recebe um comprovante. No quadro público aparecem só códigos de conferência, que não revelam nenhum voto, nem no futuro. Na apuração, as cédulas são publicadas em ordem, sem nomes, e qualquer pessoa confere com uma conta que elas são exatamente as cédulas recebidas.</p>
+  </div>
+</header>
+
+<div class="danger" role="note" id="demoNote">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 2 44h44L24 4z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M24 18v12" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="36.5" r="2.6" fill="currentColor"/></svg>
+  <div>
+    <b>Versão de avaliação</b>
+    <p>Funciona de verdade, e qualquer pessoa confere o resultado. Feita de boa-fé e com cuidado, mas use por sua conta e risco. Para eleições com valor jurídico, fale conosco.</p>
+    <details class="notice" id="aviso"><summary>Ler o aviso completo</summary>
+    <p>Esta página é uma demonstração, feita de boa-fé e com cuidado. Ela é oferecida “como está”, <b>sem garantia de qualquer tipo</b>, inclusive de funcionamento, de segurança ou de adequação a um uso específico. <b>Nenhum valor jurídico pode ser atribuído a estas eleições.</b> Os autores e a LucentCrypto não se responsabilizam por qualquer dano decorrente do uso. O código ainda não passou por auditoria independente.</p>
+    </details>
+  </div>
+</div>
+
+<div class="msg bad" id="fatal" hidden role="alert"></div>
+<p class="small muted" id="verifyProgress" hidden role="status"></p>
+
+<!-- ===== Criar ===== -->
+<section id="viewCreate" class="panel" hidden>
+  <h2>Preparar a eleição</h2>
+  <div class="grid2">
+    <label class="f"><span>Nome da eleição <small>por exemplo “Eleição da diretoria 2027”</small></span><input type="text" id="cTitle" maxlength="128" autocomplete="off"></label>
+    <label class="f"><span>Seu nome <small>quem organiza; aparece no quadro</small></span><input type="text" id="cBy" maxlength="128" autocomplete="off"></label>
+  </div>
+  <label class="f"><span>Seu celular ou e-mail <small>opcional: só para enviar a você mesmo o link do organizador</small></span><input type="text" id="cMe" maxlength="80" autocomplete="off" placeholder="(31) 99999-0000 ou nome@exemplo.com"></label>
+  <h3>Disputas</h3>
+  <p class="small muted">Cada disputa é um cargo ou uma questão. As disputas ficam fixas depois de criada a eleição.</p>
+  <div class="races" id="cRaces"></div>
+  <div class="row"><button class="btn small" id="cRaceAdd" type="button">+ Disputa</button></div>
+  <h3>Eleitores</h3>
+  <p class="small muted">Até 20 na demonstração (até 100 com um código de liberação). Cada um recebe um link pessoal. Dá para incluir e excluir eleitores até a abertura da votação; depois, a lista fica congelada.</p>
+  <table class="g"><thead><tr><th></th><th>Nome</th><th>Celular ou e-mail <small>(opcional, para enviar)</small></th><th></th></tr></thead><tbody id="cRows"></tbody></table>
+  <div class="row"><button class="btn small" id="cAdd" type="button">+ Eleitor</button><button class="btn small" id="cImportOpen" type="button">Colar uma lista</button><button class="btn small" id="cFileBtn" type="button">Importar arquivo (.csv)</button><input type="file" id="cFile" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden></div>
+  <div class="msg warn" id="cLimit" hidden>
+    <p>A demonstração vai até 20 eleitores. Para mais (até 100), informe um código de liberação, que pode ser pedido a <a href="mailto:info@lucentcrypto.org?subject=C%C3%B3digo%20de%20libera%C3%A7%C3%A3o%3A%20Lucent%20Elei%C3%A7%C3%A3o&amp;body=Gostaria%20de%20um%20c%C3%B3digo%20para%20uma%20elei%C3%A7%C3%A3o%20com%20___%20eleitores%2C%20no%20dia%20___.">info@lucentcrypto.org</a>.</p>
+    <label class="f" style="margin-top:8px"><span>Código de liberação</span><input type="text" id="cCode" maxlength="40" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XX" class="mono"></label>
+  </div>
+  <div class="import" id="cImport" hidden>
+    <label class="f"><span>Uma pessoa por linha <small>nome e, se quiser, celular ou e-mail; por exemplo “Bruno; (31) 98888-7777”. Pode colar duas colunas de uma planilha.</small></span><textarea id="cImportText" rows="5" spellcheck="false"></textarea></label>
+    <p class="small muted">Também lê planilhas salvas como CSV, separadas por vírgula, ponto e vírgula ou tabulação, com ou sem aspas, inclusive a planilha exportada de outra eleição.</p>
+    <p class="small muted" id="cImportPreview" aria-live="polite"></p>
+    <div class="row"><button class="btn small primary" id="cImportUse" type="button" disabled>Usar esta lista</button><button class="btn small" id="cImportCancel" type="button">Cancelar</button></div>
+  </div>
+  <div class="f"><span>No quadro público, mostrar</span>
+    <div class="radios"><label><input type="radio" name="cDisplay" value="nomes" checked> os nomes de quem votou</label><label><input type="radio" name="cDisplay" value="digitais"> só códigos (sem nomes)</label></div>
+    <small class="muted">Com os nomes, todos podem conferir que a lista não tem gente estranha. Como cada um votou nunca aparece no quadro.</small>
+  </div>
+  <label class="f"><span>Encerramento previsto <small>opcional: a votação se encerra e é apurada sozinha nesta hora; sem ela, você encerra pelo botão</small></span><input type="datetime-local" id="cFim"></label>
+  <div class="row"><button class="btn primary" id="cGo" type="button">Criar a eleição</button></div>
+  <div class="msg bad" id="cErr" hidden role="alert"></div>
+  <div id="mySessions" hidden>
+    <h3>Eleições neste aparelho</h3>
+    <div class="items" id="mySessionsList"></div>
+  </div>
+</section>
+
+<!-- ===== Organizador ===== -->
+<section id="viewAdmin" hidden>
+  <div class="wrap" style="max-width:none">
+    <section class="panel strong" id="aBackup" hidden>
+      <h2>Primeiro: guarde o link do organizador</h2>
+      <p>Guarde uma cópia deste link. <b>Ele conduz a eleição: com ele, qualquer pessoa abre e encerra a votação e reenvia os links dos eleitores.</b></p>
+      <div class="linkbox" id="aLink"></div>
+      <div class="row" id="aBackupBtns"></div>
+      <p class="small muted">Este aparelho também se lembra da eleição: abrindo esta página aqui de novo, ela volta. A cópia serve se você trocar de aparelho.</p>
+      <span class="small muted" id="aBackupNote" role="status"></span>
+    </section>
+    <div id="aMain" hidden style="display:grid;gap:18px">
+      <section class="panel">
+        <div class="row" style="justify-content:space-between"><h2 id="aTitle"></h2><span class="pill" id="aState"></span></div>
+        <p class="small muted" id="aSecrecy"></p>
+        <div class="row">
+          <a class="btn small" id="aBoard" target="_blank" rel="noopener">Abrir o quadro público</a>
+          <button class="btn small" id="aShowLink" type="button">Meu link de organizador</button>
+        </div>
+        <div class="msg" id="aCheck"></div>
+      </section>
+      <section class="panel strong" id="aPhase"></section>
+      <section class="panel">
+        <div class="row" style="justify-content:space-between"><h2>Eleitores</h2><span class="pill" id="aCount"></span></div>
+        <p class="small muted" id="aSendIntro"></p>
+        <div class="voters" id="aVoters"></div>
+        <div id="aAddBox">
+          <div class="grid2">
+            <label class="f"><span>Incluir eleitor <small>só até a abertura da votação</small></span><input type="text" id="aNewName" maxlength="128" placeholder="Nome"></label>
+            <label class="f"><span>&nbsp;</span><input type="text" id="aNewContact" maxlength="80" placeholder="Celular ou e-mail (opcional)"></label>
+          </div>
+          <div class="row"><button class="btn small" id="aAddVoter" type="button">Incluir</button><span class="small muted" id="aVoterNote"></span></div>
+        </div>
+        <div class="row"><button class="btn small" id="aExport" type="button">Exportar planilha (CSV)</button><span class="small muted">nº, nome, contato, código e link de cada eleitor: para mala direta no Gmail ou Outlook. Guarde-a como guardaria os links.</span></div>
+      </section>
+      <section class="panel" id="aResults" hidden><h2>Resultado</h2><div class="items" id="aResultsList"></div></section>
+      <section class="panel">
+        <h2>Neste aparelho</h2>
+        <div class="row"><button class="btn" id="aForget" type="button">Esquecer esta eleição neste aparelho</button></div>
+        <p class="small muted" id="aDelete"></p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Eleitor ===== -->
+<section id="viewVoter" hidden>
+  <div class="wrap" style="max-width:none">
+    <section class="panel">
+      <div class="row" style="justify-content:space-between"><h2 id="vTitle"></h2><a class="btn small" id="vBoard" target="_blank" rel="noopener">Ver o quadro</a></div>
+      <p id="vHello"></p>
+      <p class="small muted" id="vSecrecy"></p>
+    </section>
+    <section class="panel strong" id="vCurrent"></section>
+    <section class="panel" id="vReceipt" hidden></section>
+    <section class="panel" id="vResults" hidden><h2>Resultado</h2><div class="items" id="vResultsList"></div></section>
+    <p class="small muted" id="vCheck"></p>
+  </div>
+</section>
+
+<!-- ===== Quadro ===== -->
+<section id="viewBoard" hidden>
+  <div class="wrap" style="max-width:none">
+    <section class="panel strong" id="bNow"></section>
+    <section class="panel" id="bInfo">
+      <div class="row" style="justify-content:space-between"><h2 id="bTitle"></h2></div>
+      <p class="small muted" id="bSecrecy"></p>
+      <div class="msg" id="bCheck"></div>
+      <div class="row"><button class="btn small" id="bAta" type="button">Baixar a ata (JSON)</button><span class="small muted">Confira também fora do navegador, com <a href="https://github.com/jeroenvdgraaf/lucentcrypto/blob/main/tools/ng_verify.py" target="_blank" rel="noopener">tools/ng_verify.py</a> (Python, sem bibliotecas externas).</span></div>
+      <p class="small muted" id="bDelete"></p>
+    </section>
+    <section class="panel" id="bResults" hidden><h2>Resultado</h2><div class="items" id="bResultsList"></div></section>
+    <section class="panel"><h2>Quadro, mais recente primeiro</h2><ul class="events" id="bEvents"></ul></section>
+  </div>
+</section>
+
+<details class="panel scope" id="scope">
+  <summary><h2>O que esta demonstração garante, e o que não garante</h2></summary>
+  <ul>
+    <li><b>Sigilo diante do público, para sempre:</b> o quadro mostra, ao lado de cada eleitor, só um código de conferência por disputa. Esses códigos não revelam nada sobre o voto, nem a quem tiver computadores muito mais fortes no futuro.</li>
+    <li><b>O servidor vê os votos:</b> a LucentCrypto recebe cada cédula ligada a quem votou, para conferi-la, e apaga essa ligação na apuração. Isso é uma promessa, não uma garantia matemática. O sigilo diante do servidor exige o modo com duas partes, que ainda não está nesta demonstração.</li>
+    <li><b>Contado como votado, sem confiar em ninguém:</b> cada eleitor acha o seu código no quadro e a sua cédula na lista publicada. Uma conta por disputa, que qualquer um refaz, mostra que a lista publicada é exatamente a das cédulas recebidas: o servidor não consegue trocar, incluir nem tirar uma cédula sem que a conta falhe.</li>
+    <li><b>Quem votou aparece</b> (pelo nome ou por um código, com a hora); como votou, não.</li>
+    <li><b>O organizador controla a lista.</b> Cada inclusão e exclusão aparece no quadro, até a abertura. Ele também pode gerar o link de qualquer eleitor: se alguém votar no seu lugar, a sua página avisa que já há uma cédula com o seu link.</li>
+    <li><b>O comprovante mostra o seu voto.</b> Ele serve para você conferir; não o mostre a ninguém. Esta demonstração não protege quem vota sob pressão ou sob o olhar de outra pessoa.</li>
+    <li><b>Grupos pequenos:</b> quando há poucos eleitores, ou quando todos votam igual, o resultado pode revelar como cada um votou.</li>
+    <li><b>Tudo é apagado</b> 24 horas depois da meia-noite seguinte à apuração. A ata baixada continua conferível.</li>
+  </ul>
+</details>
+<!-- FRAME-END -->
+<section class="lcf-end lcf-solend" id="lcfEnd" aria-label="Para usar na sua organização">
+  <div><h2>Para usar na sua organização</h2><ul><li>Eleições com até 10.000 eleitores</li><li>Autenticação conforme o estatuto</li><li>Ata</li></ul></div>
+  <div class="lcf-box"><p>Conte como é a sua eleição. Respondemos com uma proposta.</p><a class="lcf-btn" href="mailto:info@lucentcrypto.org?subject=Vota%C3%A7%C3%A3o%20segura">info@lucentcrypto.org</a></div>
+</section>
+<!-- /FRAME-END -->
+
+<footer>
+  <p>Formato LucentVote/NG/1 · ristretto255; códigos de conferência de Newton–Girard, com prova de boa formação; apuração por somas de potências. Especificação: <a href="https://github.com/jeroenvdgraaf/lucentcrypto/blob/main/spec/VOTACAO-NG.md" target="_blank" rel="noopener">spec/VOTACAO-NG.md</a>. Bibliotecas: noble-curves e noble-hashes, de Paul Miller; qrcode-generator, de Kazuhiko Arase (licença MIT).</p>
+  <p><a href="/">LucentCrypto</a></p>
+</footer>
+</div>
+
+<dialog id="qrDlg" aria-labelledby="qrTitle">
+  <div class="qrwrap">
+    <h2 id="qrTitle"></h2>
+    <div class="qrbox" id="qrBox"></div>
+    <p class="small muted" id="qrNote"></p>
+    <button class="btn primary" id="qrClose" type="button">Fechar</button>
+  </div>
+</dialog>
+
+<script>
+// qrcode-generator 1.4.4 · Copyright (c) 2009 Kazuhiko Arase · licença MIT · https://github.com/kazuhikoarase/qrcode-generator
+// Copyright (c) 2009 Kazuhiko Arase
+// Licensed under the MIT license:
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script type="module">
+import * as N from "/votacao-ng/core.mjs";
+// Lucent Votação NG (spec/VOTACAO-NG.md): eleição com disputas fixas, lista de eleitores, período de votação,
+// apuração pelo servidor (modo básico) e conferência pública no navegador.
+const G = N.G;
+const EN = document.documentElement.lang === "en";
+const LOC = EN ? "en-GB" : "pt-BR";
+// I18N-KEEP-BEGIN (tools/translate-pages.mjs não traduz este trecho: as chaves são o texto do servidor)
+const ERR_EN = {
+  "Eleição não encontrada (ou já apagada).": "Election not found (or already deleted).",
+  "Esta eleição já existe.": "This election already exists.",
+  "Título ou nome inválido.": "Invalid title or name.",
+  "Token inválido.": "Invalid token.",
+  "Código de liberação inválido ou vencido.": "Invalid or expired release code.",
+  "Lista de eleitores inválida.": "Invalid voter list.",
+  "Nome longo demais.": "Name too long.",
+  "Dados do eleitor inválidos.": "Invalid voter data.",
+  "Link do organizador inválido.": "Invalid organizer link.",
+  "Não há eleitores.": "There are no voters.",
+  "Ação desconhecida.": "Unknown action.",
+  "Link de eleitor inválido.": "Invalid voting link.",
+  "A votação ainda não foi aberta.": "Voting has not opened yet.",
+  "A votação está encerrada.": "Voting is closed.",
+  "A votação não está aberta.": "Voting is not open.",
+  "Seu link não está na lista desta eleição.": "Your link is not on the voter list of this election.",
+  "Já há uma cédula com o seu link nesta eleição.": "There is already a ballot from your link in this election.",
+  "Cédula inválida.": "Invalid ballot.",
+  "A prova da cédula não confere.": "The ballot's proof does not verify.",
+  "Pedido grande demais.": "Request too large.", "JSON inválido.": "Invalid JSON.",
+  "Votação indisponível neste servidor.": "Voting is not available on this server.",
+};
+const srvErr = (m) => (EN ? ERR_EN[m] || m : m);
+// I18N-KEEP-END
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const LSKEY = "lucent-votacao-ng";
+const LSread = () => { try { return JSON.parse(localStorage.getItem(LSKEY)) || {}; } catch { return {}; } };
+const LSwrite = (f) => { try { const d = LSread(); f(d); localStorage.setItem(LSKEY, JSON.stringify(d)); } catch {} };
+const b64u = (b) => { let s = ""; for (const x of b) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64u = (s) => { const t = s.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(t + "===".slice((t.length + 3) % 4)), (c) => c.charCodeAt(0)); };
+const utf8Len = (s) => new TextEncoder().encode(String(s)).length;
+const API = location.origin + "/api/votacao-ng/", BASE = location.origin + (EN ? "/en/votacao-ng/" : "/votacao-ng/");
+const fmtTime = (t) => new Date(t).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const fmtHM = (t) => new Date(t).toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
+const fmtDT = (t) => new Date(t).toLocaleString(LOC, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const tick = () => new Promise((r) => setTimeout(r, 0));
+async function copyText(text, note) {
+  try { await navigator.clipboard.writeText(text); note.textContent = "Copiado."; }
+  catch { note.textContent = "Não foi possível copiar automaticamente; selecione e copie à mão."; }
+  setTimeout(() => { note.textContent = ""; }, 4000);
+}
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const slug = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "eleicao";
+
+// ---- contatos e envio (como na Votação)
+const contactOf = (c) => {
+  c = String(c || "").trim(); const isMail = /@/.test(c), digits = c.replace(/\D/g, "");
+  return { mail: isMail ? c : "", phone: !isMail && digits.length >= 10 ? (c.startsWith("+") || digits.length > 11 ? digits : "55" + digits) : "" };
+};
+function sendButtons(contact, subject, msg, onSend) {
+  const c = contactOf(contact), wrap = document.createDocumentFragment();
+  if (c.phone) { const a = document.createElement("a"); a.className = "btn small primary"; a.target = "_blank"; a.rel = "noopener"; a.href = "https://wa.me/" + c.phone + "?text=" + encodeURIComponent(msg); a.textContent = "Enviar pelo WhatsApp"; a.addEventListener("click", onSend); wrap.append(a); }
+  if (c.mail) { const a = document.createElement("a"); a.className = "btn small" + (c.phone ? "" : " primary"); a.href = "mailto:" + encodeURIComponent(c.mail) + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(msg); a.textContent = "Enviar por e-mail"; a.addEventListener("click", onSend); wrap.append(a); }
+  return wrap;
+}
+function showQr(text, title, note) {
+  $("qrTitle").textContent = title;
+  try { const q = qrcode(0, text.length > 1200 ? "L" : "M"); q.addData(text, "Byte"); q.make(); $("qrBox").innerHTML = q.createSvgTag({ cellSize: 4, margin: 4, scalable: true }); $("qrNote").textContent = note; }
+  catch { $("qrBox").innerHTML = ""; $("qrNote").textContent = "Não foi possível gerar o QR. Use o link."; }
+  $("qrDlg").showModal();
+}
+$("qrClose").addEventListener("click", () => { $("qrDlg").close(); $("qrBox").innerHTML = ""; });
+
+// ---- lista colada (como na Votação)
+const fold = (x) => String(x).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+function splitRow(line, sep) {
+  const out = []; let cur = "", q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"' && !cur.trim()) { q = true; cur = ""; }
+    else if (ch === sep) { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+const looksContact = (c) => /@/.test(c) || String(c).replace(/\D/g, "").length >= 8 && /^[\d\s()+.\-]+$/.test(c);
+function parseList(text) {
+  const lines = String(text).split(/\r?\n/).filter((l) => l.trim());
+  if (!lines.length) return [];
+  const sample = lines.slice(0, 10);
+  const score = (sep) => sample.filter((l) => splitRow(l, sep).length >= 2).length;
+  const sep = ["\t", ";", ","].map((x) => [x, score(x)]).sort((a, b) => b[1] - a[1])[0];
+  if (sep[1] < Math.ceil(sample.length / 2)) return parsePeople(text);
+  let rows = lines.map((l) => splitRow(l, sep[0])), nameCol = -1, contactCols = [];
+  const head = rows[0].map(fold);
+  const hn = head.findIndex((h) => /^(nome|name|participante|eleitor|pessoa)/.test(h));
+  if (hn >= 0) {
+    nameCol = hn; contactCols = head.map((h, i) => (/(contato|contact|celular|phone|telefone|fone|whats|e-?mail|email)/.test(h) ? i : -1)).filter((i) => i >= 0);
+    rows = rows.slice(1);
+  } else {
+    const first = rows[0];
+    nameCol = first.findIndex((c) => c && !/^\d+$/.test(c) && !looksContact(c));
+    contactCols = first.map((c, i) => (looksContact(c) ? i : -1)).filter((i) => i >= 0);
+  }
+  if (nameCol < 0) return parsePeople(text);
+  return rows.map((r) => ({ name: (r[nameCol] || "").replace(/\s+/g, " ").trim(), contact: (contactCols.map((i) => r[i]).find((c) => c && looksContact(c)) || "").trim() })).filter((p) => p.name);
+}
+function parsePeople(text) {
+  const out = [];
+  for (const raw of String(text).split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    if (!out.length && /^(nome|name|eleitor|participante|pessoa)\b/i.test(line) && !/\d|@/.test(line)) continue;
+    let name = line, contact = "";
+    const mail = line.match(/[^\s;,\t<>()]+@[^\s;,\t<>()]+\.[^\s;,\t<>()]+/);
+    if (mail) { contact = mail[0]; name = line.replace(mail[0], ""); }
+    else { const ph = line.match(/(\+?\(?\d[\d\s().-]{7,}\d)\s*$/); if (ph && ph[1].replace(/\D/g, "").length >= 8) { contact = ph[1].trim(); name = line.slice(0, ph.index); } }
+    name = name.replace(/[<>()]/g, " ").replace(/[\s;,:\t|-]+$/, "").replace(/^[\s;,:\t|-]+/, "").replace(/\s+/g, " ").trim();
+    if (name) out.push({ name, contact });
+  }
+  return out;
+}
+
+// ---- dados privados da lista: AES-GCM sob kr
+async function aesKey(kr) { return crypto.subtle.importKey("raw", kr, "AES-GCM", false, ["encrypt", "decrypt"]); }
+async function sealPriv(key, obj) { const iv = N.randBytes(12), ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)))); const o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return b64u(o); }
+async function openPriv(key, s) { try { const b = unb64u(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, key, b.subarray(12)))); } catch { return null; } }
+
+// ---- textos
+const SECRECY = "Sigilo: no quadro público, só códigos de conferência, que não revelam nenhum voto, nem no futuro. O servidor da LucentCrypto vê cada cédula ao recebê-la e apaga a ligação com o eleitor na apuração.";
+const deleteText = (t) => "O quadro será apagado em " + fmtDT(t) + ".";
+const PHASE = { preparo: "em preparação", aberta: "votação aberta", encerrada: "apurando", apurada: "apurada" };
+const kindText = (r) => (r.kind === "ordenada" ? "ordene as opções que quiser, da preferida para a menos preferida" : "escolha uma opção") + (r.writeIn ? "; pode escrever outro nome" : "");
+const choicesText = (race, ch) => (!ch.length ? "em branco" : ch.map((c) => N.choiceLabel(race, c)).join(race.kind === "ordenada" ? " › " : ", "));
+function raceResultHtml(race, R) {
+  const rows = race.options.map((o) => [o.label, R.first.get(o.id)]).concat([...R.writeIns].map(([w, k]) => ["«" + w + "» (outro nome)", k]));
+  rows.push(["Em branco", R.blank]); if (R.invalid) rows.push(["Nulos (fora das regras)", R.invalid]);
+  const max = Math.max(1, R.ballots);
+  let h = `<div class="result">` + rows.map(([l, k]) => `<div class="bar"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${(100 * k / max).toFixed(1)}%"></div></div><b>${k}</b></div>`).join("") + `</div>`;
+  h += `<p class="small muted">${R.ballots} de ${R.eligible} votaram nesta disputa · não votaram: ${R.notVoted}${race.kind === "ordenada" ? " · as barras contam a primeira preferência" : ""}</p>`;
+  const same = R.ballots > 1 && rows.some(([, k]) => k === R.ballots);
+  if (R.eligible < 10 || same) h += `<p class="small" style="color:var(--warn)">Em grupos pequenos, ou quando todos votam igual, o resultado pode revelar como cada um votou.</p>`;
+  return h;
+}
+function resultsHtml(st, { lists = false } = {}) {
+  if (st.phase !== "apurada") return "";
+  return st.election.races.map((race) => {
+    const R = st.results.get(race.race), T = st.tallies.get(race.race);
+    const list = lists ? `<details><summary class="small">As ${T.ballots.length} cédulas publicadas, em ordem</summary><ol class="ballots">${R.rankings.map((ch) => `<li>${esc(choicesText(race, ch))}</li>`).join("")}</ol><p class="small muted">r⁺ = <span class="mono">${T.r_plus.slice(0, 16)}…</span></p></details>` : "";
+    return `<div class="item"><div class="head"><b>${esc(race.q)}</b><span class="pill">${race.kind === "ordenada" ? "ordenada" : "uma escolha"}</span></div>${raceResultHtml(race, R)}${list}</div>`;
+  }).join("");
+}
+
+// ---- parâmetros do link
+const H = new URLSearchParams(location.hash.slice(1));
+const eid = H.get("e"), adminM = H.get("a"), voterS = H.get("v");
+const adminLink = (e, m) => BASE + "#e=" + e + "&a=" + m;
+const voterLink = (e, v) => BASE + "#e=" + e + "&v=" + v;
+const nameOf = (f) => board.st?.roll.get(f)?.name || board.events.find((x) => x.type === "eleitor-incluido" && x.f === f)?.name || null;
+
+// ---- quadro ao vivo (como na Votação; as provas das cédulas são conferidas num Web Worker)
+const board = { events: [], st: null, cache: new Map(), deleteAt: null, ws: null, changed: null, missing: false };
+async function fetchEvents() {
+  const r = await fetch(API + eid + "/eventos?desde=" + board.events.length, { cache: "no-store" });
+  if (r.status === 404 && !board.events.length) { board.missing = true; return; }
+  const j = await r.json(); if (j.error) throw new Error(j.error);
+  board.deleteAt = j.deleteAt; await addEvents(j.events);
+}
+board.queue = Promise.resolve();
+function addEvents(evs) {
+  const fresh = [];
+  for (const e of evs || []) if (e.n === board.events.length + 1) { board.events.push(e); fresh.push(e); }
+  if (!fresh.length) return board.queue.then(() => false);
+  board.queue = board.queue.then(() => processEvents(fresh)).then(() => true, (e) => { console.warn(e); return true; });
+  return board.queue;
+}
+async function processEvents(evs) {
+  if (!board.st) board.st = N.newBoardState();
+  const st = board.st, safe = (e) => { try { N.applyEvent(st, e, board.cache, false); } catch (err) { st.ok = false; st.problems.push(err.message); } };
+  let i = 0;
+  if (!st.election && evs[0]?.n === 1) { safe(evs[0]); i = 1; }
+  const rest = evs.slice(i);
+  if (st.election) await runChecks(N.pendingChecks(rest, board.cache, st));
+  rest.forEach(safe);
+  checkHead();
+}
+let checker = null, checkId = 0;
+function showProgress(done, total) {
+  const el = $("verifyProgress");
+  el.hidden = done >= total; el.textContent = "Conferindo as provas das cédulas neste aparelho: " + done + " de " + total + "…";
+}
+async function runChecks(tasks) {
+  if (!tasks.length) return;
+  if (!checker && checker !== false) { try { checker = new Worker("/votacao-ng/verifica.mjs", { type: "module" }); } catch { checker = false; } }
+  if (checker) {
+    const id = ++checkId; showProgress(0, tasks.length);
+    const done = await new Promise((resolve) => {
+      const on = (e) => { if (e.data.id !== id) return; if (e.data.progress) showProgress(e.data.progress, e.data.total); if (e.data.done) { checker.removeEventListener("message", on); resolve(e.data.done); } };
+      checker.addEventListener("message", on); checker.postMessage({ id, tasks });
+    });
+    for (const [k, ok] of done) board.cache.set(k, ok);
+    showProgress(tasks.length, tasks.length); return;
+  }
+  for (let i = 0; i < tasks.length; i++) { board.cache.set(tasks[i].key, N.checkPaper(...tasks[i].args)); showProgress(i + 1, tasks.length); await tick(); }
+}
+function checkHead() {
+  const st = board.st, key = "head:" + eid, seen = LSread()[key];
+  if (seen && seen.n <= board.events.length && board.events[seen.n - 1].h !== seen.h) board.changed = true;
+  if (st.ok) LSwrite((d) => { d[key] = { n: board.events.length, h: st.head }; });
+}
+function checkText() {
+  const st = board.st;
+  if (board.changed) return ["bad", "O histórico do quadro mudou desde a sua última visita a esta página. Isso não deveria acontecer: avise o organizador."];
+  if (!st.ok) return ["bad", "O quadro não confere: " + st.problems.join(" ")];
+  const papers = st.papers.size;
+  return ["ok", "Quadro conferido neste aparelho: " + board.events.length + " registros, cadeia " + st.head.slice(0, 12) + "…, provas de " + papers + (papers === 1 ? " cédula" : " cédulas") +
+    (st.phase === "apurada" ? "; as cédulas publicadas são exatamente as cédulas recebidas, em todas as disputas." : ".")];
+}
+function live(render) {
+  const go = async () => { try { const before = board.events.length; await fetchEvents(); if (board.events.length !== before || !board.rendered) { board.rendered = true; render(); } } catch (e) { console.warn(e); } };
+  const connect = () => {
+    try {
+      const ws = new WebSocket(API.replace(/^http/, "ws") + eid + "/ao-vivo"); board.ws = ws;
+      ws.onmessage = async (m) => { try { const d = JSON.parse(m.data); if (await addEvents(d.events)) render(); else go(); } catch {} };
+      ws.onopen = () => go();
+      ws.onclose = () => { board.ws = null; setTimeout(connect, 3000); };
+    } catch {}
+  };
+  go(); connect();
+  setInterval(() => { if (!board.ws || board.ws.readyState !== 1) go(); }, 5000);
+}
+async function post(path, body) {
+  const r = await fetch(API + eid + "/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: "Resposta inválida do servidor." }));
+  if (j.events) await addEvents(j.events);
+  return { ok: r.ok, ...j, error: j.error && srvErr(j.error) };
+}
+
+// ================= Criar =================
+function viewCreate() {
+  $("viewCreate").hidden = false;
+  // ---- disputas
+  let races = [{ q: "", kind: "simples", writeIn: false, options: "" }];
+  const renderRaces = () => {
+    const box = $("cRaces"); box.innerHTML = "";
+    races.forEach((r, k) => {
+      const el = document.createElement("div"); el.className = "race-edit";
+      el.innerHTML = `<div class="row" style="justify-content:space-between"><b>Disputa ${k + 1}</b><button class="x" type="button" aria-label="Excluir disputa ${k + 1}">✕</button></div>
+        <label class="f"><span>Cargo ou pergunta <small>por exemplo “Presidente” ou “Conselho fiscal”</small></span><input type="text" maxlength="300" data-k="q" value="${esc(r.q)}"></label>
+        <label class="f"><span>Opções <small>uma por linha: os nomes dos candidatos, ou as alternativas</small></span><textarea rows="3" data-k="options" spellcheck="false">${esc(r.options)}</textarea></label>
+        <div class="radios"><label><input type="radio" name="kind${k}" value="simples" ${r.kind === "simples" ? "checked" : ""}> uma escolha</label><label><input type="radio" name="kind${k}" value="ordenada" ${r.kind === "ordenada" ? "checked" : ""}> por ordem de preferência</label><label class="check"><input type="checkbox" data-k="writeIn" ${r.writeIn ? "checked" : ""}> o eleitor pode escrever outro nome</label></div>`;
+      el.querySelectorAll("[data-k]").forEach((inp) => inp.addEventListener(inp.type === "checkbox" ? "change" : "input", () => { r[inp.dataset.k] = inp.type === "checkbox" ? inp.checked : inp.value; }));
+      el.querySelectorAll(`input[name="kind${k}"]`).forEach((inp) => inp.addEventListener("change", () => { r.kind = inp.value; }));
+      const del = el.querySelector(".x"); del.disabled = races.length <= 1; del.addEventListener("click", () => { races.splice(k, 1); renderRaces(); });
+      box.append(el);
+    });
+    $("cRaceAdd").disabled = races.length >= N.MAX_RACES;
+  };
+  $("cRaceAdd").addEventListener("click", () => { races.push({ q: "", kind: "simples", writeIn: false, options: "" }); renderRaces(); });
+  renderRaces();
+  // ---- eleitores
+  let rows = [{ name: "", contact: "" }, { name: "", contact: "" }, { name: "", contact: "" }];
+  const render = () => {
+    const tb = $("cRows"); tb.innerHTML = "";
+    rows.forEach((r, i) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td class="num">${i + 1}</td><td><input type="text" maxlength="128" aria-label="Nome do eleitor ${i + 1}" value="${esc(r.name)}"></td><td><input type="text" maxlength="80" aria-label="Contato do eleitor ${i + 1}" value="${esc(r.contact)}" placeholder="(31) 99999-0000 ou nome@exemplo.com"></td><td class="del"><button class="x" type="button" aria-label="Excluir eleitor ${i + 1}">✕</button></td>`;
+      const [n, c] = tr.querySelectorAll("input"), d = tr.querySelector("button");
+      n.addEventListener("input", () => { r.name = n.value; syncLimit(); }); c.addEventListener("input", () => { r.contact = c.value; });
+      d.disabled = rows.length <= 1; d.addEventListener("click", () => { rows.splice(i, 1); render(); });
+      tb.append(tr);
+    });
+    $("cAdd").disabled = rows.length >= N.MAX_LIMIT; syncLimit();
+  };
+  const syncLimit = () => { $("cLimit").hidden = rows.filter((r) => r.name.trim() || r.contact.trim()).length <= N.FREE_LIMIT; };
+  $("cAdd").addEventListener("click", () => { rows.push({ name: "", contact: "" }); render(); });
+  const known = () => new Set(rows.filter((r) => r.name.trim()).map((r) => r.name.trim().toLowerCase()));
+  const preview = () => {
+    const l = parseList($("cImportText").value), k = known(), fresh = l.filter((g) => !k.has(g.name.toLowerCase())), dup = l.length - fresh.length;
+    const total = rows.filter((r) => r.name.trim() || r.contact.trim()).length + fresh.length;
+    $("cImportPreview").textContent = l.length ? l.length + (l.length === 1 ? " pessoa lida" : " pessoas lidas") + ": " + l.slice(0, 4).map((g) => g.name + (g.contact ? " (" + g.contact + ")" : "")).join(" · ") + (l.length > 4 ? " · …" : "") +
+      (dup ? ". " + dup + (dup === 1 ? " já estava" : " já estavam") + " na lista e não " + (dup === 1 ? "será incluída" : "serão incluídas") + " de novo." : "") + (total > N.MAX_LIMIT ? " No máximo " + N.MAX_LIMIT + " eleitores." : "") : "";
+    $("cImportUse").disabled = !fresh.length || total > N.MAX_LIMIT; return fresh;
+  };
+  $("cImportOpen").addEventListener("click", () => { $("cImport").hidden = false; $("cImportText").focus(); });
+  $("cImportCancel").addEventListener("click", () => { $("cImport").hidden = true; });
+  $("cImportText").addEventListener("input", preview);
+  $("cImportUse").addEventListener("click", () => {
+    const fresh = preview(); if (!fresh.length) return;
+    rows = rows.filter((r) => r.name.trim() || r.contact.trim()).concat(fresh);
+    $("cImport").hidden = true; $("cImportText").value = ""; render();
+  });
+  $("cFileBtn").addEventListener("click", () => $("cFile").click());
+  $("cFile").addEventListener("change", async () => {
+    const f = $("cFile").files[0]; if (!f) return;
+    let text = await f.text(); if (text.includes("\uFFFD")) text = new TextDecoder("windows-1252").decode(await f.arrayBuffer());
+    $("cImport").hidden = false; $("cImportText").value = text.replace(/^\uFEFF/, ""); preview(); $("cFile").value = "";
+  });
+  render();
+  const err = (t) => { $("cErr").hidden = !t; $("cErr").textContent = t || ""; };
+  $("cTitle").value = "Eleição de " + new Date().toLocaleDateString("pt-BR");
+  $("cBy").value = LSread().by || "";
+  const need = (el, msg) => { el.classList.add("missing"); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus(); el.addEventListener("input", () => el.classList.remove("missing"), { once: true }); return err(msg); };
+  $("cGo").addEventListener("click", async () => {
+    err("");
+    const title = $("cTitle").value.trim(), by = $("cBy").value.trim();
+    rows = rows.filter((r) => r.name.trim() || r.contact.trim()); render();
+    if (!title) return need($("cTitle"), "Dê um nome à eleição.");
+    if (!by) return need($("cBy"), "Digite o seu nome: ele aparece no quadro como quem organiza a eleição.");
+    LSwrite((d) => { d.by = by; });
+    if ([title, by].some((x) => utf8Len(x) > N.MAX_TEXT)) return err("Nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
+    // disputas
+    const spec = [];
+    for (const [k, r] of races.entries()) {
+      const q = r.q.trim(), labels = r.options.split(/\r?\n/).map((x) => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+      const inputs = $("cRaces").children[k].querySelectorAll("input[type=text], textarea");
+      if (!q) return need(inputs[0], "Dê um nome à disputa " + (k + 1) + ".");
+      if (labels.length < (r.writeIn ? 1 : 2)) return need(inputs[1], "A disputa " + (k + 1) + " precisa de pelo menos " + (r.writeIn ? "uma opção" : "duas opções") + ".");
+      if (labels.length > N.MAX_OPTIONS) return need(inputs[1], "No máximo " + N.MAX_OPTIONS + " opções por disputa.");
+      if (new Set(labels.map((x) => x.toLowerCase())).size !== labels.length) return need(inputs[1], "Há uma opção repetida na disputa " + (k + 1) + ".");
+      if (labels.some((x) => utf8Len(x) > N.MAX_TEXT) || utf8Len(q) > N.MAX_QUESTION) return need(inputs[1], "Texto longo demais na disputa " + (k + 1) + ".");
+      spec.push({ race: "r" + (k + 1), q, kind: r.kind, options: labels.map((label, j) => ({ id: "o" + (j + 1), label })), writeIn: !!r.writeIn });
+    }
+    const names = rows.map((r) => r.name.trim());
+    if (!names.length) return err("Inclua pelo menos um eleitor.");
+    const code = $("cCode").value.trim();
+    if (names.length > N.FREE_LIMIT && !code) return err("A demonstração vai até " + N.FREE_LIMIT + " eleitores. Para mais, informe um código de liberação.");
+    if (names.some((x) => !x)) return err("Dê um nome a cada eleitor (ou exclua as linhas vazias).");
+    if (names.some((x) => utf8Len(x) > N.MAX_TEXT)) return err("Há um nome longo demais (máximo de " + N.MAX_TEXT + " bytes).");
+    if (new Set(names.map((x) => x.toLowerCase())).size !== names.length) return err("Há dois eleitores com o mesmo nome; diferencie-os.");
+    const fimV = $("cFim").value, fim = fimV ? new Date(fimV).getTime() : undefined;
+    if (fim !== undefined && !(fim > Date.now() + 60e3)) return need($("cFim"), "O encerramento previsto precisa ser no futuro.");
+    $("cGo").disabled = true;
+    try {
+      const e = b64u(N.randBytes(16)), m = N.hex(N.randBytes(32)), adm = N.deriveAdmin(m), key = await aesKey(adm.kr);
+      const display = document.querySelector('input[name="cDisplay"]:checked').value;
+      const voters = [];
+      for (let i = 0; i < rows.length; i++) voters.push({ i: i + 1, f: N.fingerprint(adm.voterSecret(i + 1)), name: names[i], priv: await sealPriv(key, { name: names[i], contact: rows[i].contact.trim() }) });
+      const body = { title, by, display, th: adm.th, races: spec, voters, fim, liberacao: code || undefined };
+      const r = await fetch(API + e + "/criar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error ? srvErr(j.error) : "O servidor recusou a criação.");
+      LSwrite((d) => { d.sessions = d.sessions || {}; d.sessions[e] = { title, link: adminLink(e, m), backedUp: false, me: $("cMe").value.trim(), created: Date.now() }; });
+      location.hash = "e=" + e + "&a=" + m;
+    } catch (x) { err(x.message); $("cGo").disabled = false; }
+  });
+  const ss = Object.entries(LSread().sessions || {}).sort((a, b) => b[1].created - a[1].created);
+  if (ss.length) {
+    $("mySessions").hidden = false;
+    $("mySessionsList").innerHTML = ss.map(([e, x]) => `<div class="item"><div class="head"><b>${esc(x.title)}</b><span class="small muted">${fmtDT(x.created)}</span></div><div class="row"><a class="btn small primary" href="${esc(x.link)}">Abrir como organizador</a></div></div>`).join("");
+  }
+}
+
+// ================= Organizador =================
+async function viewAdmin() {
+  const adm = N.deriveAdmin(adminM), key = await aesKey(adm.kr), myLink = adminLink(eid, adminM);
+  let local = (LSread().sessions || {})[eid];
+  if (!local) { LSwrite((d) => { d.sessions = d.sessions || {}; d.sessions[eid] = { title: "", link: myLink, backedUp: true, me: "", created: Date.now() }; }); local = (LSread().sessions || {})[eid]; }
+  $("viewAdmin").hidden = false;
+  const privCache = new Map(), sent = new Set();
+  let confirmOpen = false, confirmClose = false, confirmDel = null;
+  $("aLink").textContent = myLink;
+  const backupDone = () => { LSwrite((d) => { d.sessions[eid].backedUp = true; }); local.backedUp = true; render(); };
+  const msgMe = "Link de organizador da eleição «" + (local.title || "") + "» (Lucent Eleição). Guarde e não repasse:\n" + myLink;
+  const bb = $("aBackupBtns"); bb.innerHTML = "";
+  const cp = document.createElement("button"); cp.className = "btn primary"; cp.type = "button"; cp.textContent = "Copiar link";
+  cp.addEventListener("click", async () => { await copyText(myLink, $("aBackupNote")); backupDone(); });
+  const qr = document.createElement("button"); qr.className = "btn"; qr.type = "button"; qr.textContent = "Mostrar QR";
+  qr.addEventListener("click", () => { showQr(myLink, "Link do organizador", "Fotografe ou escaneie com outro aparelho e guarde."); backupDone(); });
+  bb.append(sendButtons(local.me, "Link de organizador: " + (local.title || "eleição"), msgMe, () => setTimeout(backupDone, 300)), cp, qr);
+  $("aShowLink").addEventListener("click", () => { $("aBackup").dataset.forced = $("aBackup").dataset.forced === "1" ? "" : "1"; render(); });
+  const alertMsg = (t) => { $("fatal").hidden = !t; $("fatal").textContent = t || ""; };
+  $("aAddVoter").addEventListener("click", async () => {
+    const name = $("aNewName").value.trim(), contact = $("aNewContact").value.trim(), st = board.st;
+    if (!name) { $("aVoterNote").textContent = "Digite o nome."; return; }
+    if (utf8Len(name) > N.MAX_TEXT) { $("aVoterNote").textContent = "Nome longo demais."; return; }
+    if (st.roll.size >= st.election.limit) { $("aVoterNote").textContent = "Esta eleição vai até " + st.election.limit + " eleitores."; return; }
+    const i = Math.max(0, ...st.nums) + 1;
+    const r = await post("admin", { t: adm.t, acao: "incluir", voter: { i, f: N.fingerprint(adm.voterSecret(i)), name, priv: await sealPriv(key, { name, contact }) } });
+    $("aVoterNote").textContent = r.ok ? "Incluído." : r.error;
+    if (r.ok) { $("aNewName").value = ""; $("aNewContact").value = ""; }
+    render();
+  });
+  $("aExport").addEventListener("click", async () => {
+    const st = board.st; if (!st?.election) return;
+    const q = (x) => /[;"\r\n]/.test(String(x)) ? '"' + String(x).replace(/"/g, '""') + '"' : String(x);
+    const lines = [["nº", "nome", "contato", "código", "link"].join(";")];
+    for (const v of [...st.roll.values()].sort((a, b) => a.i - b.i)) {
+      const p = await privOf(v.f, v.priv);
+      lines.push([v.i, p?.name || v.name || "", p?.contact || "", N.voterCode(v.f), voterLink(eid, adm.voterSecret(v.i))].map(q).join(";"));
+    }
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "eleitores-" + slug(st.election.title) + ".csv";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $("aForget").addEventListener("click", () => { LSwrite((d) => { if (d.sessions) delete d.sessions[eid]; delete d["head:" + eid]; }); location.href = BASE; });
+  $("aBoard").href = BASE + "#e=" + eid;
+  async function privOf(f, priv) { if (!privCache.has(f)) privCache.set(f, priv ? await openPriv(key, priv) : null); return privCache.get(f); }
+
+  function renderPhase(st) {
+    const E = st.election, box = $("aPhase");
+    const racesList = `<ul class="small">${E.races.map((r) => `<li><b>${esc(r.q)}</b>: ${esc(r.options.map((o) => o.label).join(", "))}${r.writeIn ? ", ou outro nome" : ""} <span class="muted">(${r.kind === "ordenada" ? "por ordem de preferência" : "uma escolha"})</span></li>`).join("")}</ul>`;
+    const fim = E.fim ? `<p class="small muted">Encerramento previsto: ${fmtDT(E.fim)}; a votação se encerra e é apurada sozinha nessa hora.</p>` : "";
+    if (st.phase === "preparo") {
+      box.innerHTML = `<h2>A votação ainda não abriu</h2>${racesList}<p>Mande os links aos eleitores (abaixo). Quando a lista estiver certa, abra a votação: <b>a lista de eleitores fica congelada</b>, e cada um pode votar uma vez.</p>${fim}<div class="row"><button class="btn primary" id="aOpen" type="button">${confirmOpen ? "Confirmar: abrir a votação com " + st.roll.size + (st.roll.size === 1 ? " eleitor" : " eleitores") : "Abrir a votação"}</button></div>`;
+      $("aOpen").addEventListener("click", async (e) => { if (!confirmOpen) { confirmOpen = true; render(); return; } e.target.disabled = true; const r = await post("admin", { t: adm.t, acao: "abrir" }); if (!r.ok) alertMsg(r.error); render(); });
+    } else if (st.phase === "aberta") {
+      const perRace = E.races.map((r) => `<li>${esc(r.q)}: <b>${st.codes.get(r.race).length}</b></li>`).join("");
+      box.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Votação aberta</h2><span class="pill on">${st.papers.size} de ${st.N} votaram</span></div>${racesList}<p class="small muted">Cédulas por disputa:</p><ul class="small">${perRace}</ul>${fim}<p>Ao encerrar, o servidor publica as cédulas de cada disputa, em ordem e sem nomes, e qualquer pessoa confere que são exatamente as cédulas recebidas.</p><div class="row"><button class="btn primary" id="aClose" type="button">${confirmClose ? "Confirmar: encerrar e apurar agora" : "Encerrar e apurar"}</button></div>`;
+      $("aClose").addEventListener("click", async (e) => { if (!confirmClose) { confirmClose = true; render(); return; } e.target.disabled = true; const r = await post("admin", { t: adm.t, acao: "encerrar" }); if (!r.ok) alertMsg(r.error); render(); });
+    } else {
+      box.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Eleição apurada</h2><span class="pill on">${st.papers.size} de ${st.N} votaram</span></div><p class="small muted">${st.autoClosed ? "Encerrada sozinha no horário previsto" : "Encerrada"} às ${fmtDT(st.closed)}. O resultado está abaixo e no quadro público.</p>`;
+    }
+  }
+
+  async function render() {
+    const st = board.st;
+    if (board.missing) { alertMsg("Eleição não encontrada: o link está errado ou o quadro já foi apagado."); return; }
+    if (!st) return;
+    const E = st.election;
+    if (!E) { alertMsg("O quadro não confere: " + st.problems.join(" ")); return; }
+    if (!local.title) LSwrite((d) => { d.sessions[eid].title = E.title; });
+    $("aBackup").hidden = local.backedUp && $("aBackup").dataset.forced !== "1";
+    if (!local.backedUp) { $("aMain").hidden = true; $("aBackup").hidden = false; return; }
+    $("aMain").hidden = false;
+    $("aTitle").textContent = E.title; $("aState").textContent = PHASE[st.phase];
+    $("aSecrecy").textContent = SECRECY;
+    const [cls, txt] = checkText(); $("aCheck").className = "msg " + cls; $("aCheck").textContent = txt;
+    $("aDelete").textContent = board.deleteAt ? deleteText(board.deleteAt) : "";
+    renderPhase(st);
+    const prep = st.phase === "preparo";
+    $("aAddBox").hidden = !prep;
+    const roll = [...st.roll.values()].sort((a, b) => a.i - b.i);
+    $("aCount").textContent = roll.length + (prep ? " na lista" : " na lista congelada");
+    const privs = await Promise.all(roll.map((v) => privOf(v.f, v.priv)));
+    const anyPhone = privs.some((p) => contactOf(p?.contact).phone), anyMail = privs.some((p) => contactOf(p?.contact).mail);
+    const ways = [anyPhone && "pelo WhatsApp", anyMail && "por e-mail"].filter(Boolean);
+    $("aSendIntro").textContent = "Cada eleitor recebe um link pessoal. " + (ways.length ? "Envie " + ways.join(" ou ") + ", ou copie o link" : "Copie o link") + " (para o Signal, por exemplo), ou mostre o QR na tela. Não encaminhe o link de uma pessoa a outra.";
+    const box = $("aVoters"); box.innerHTML = "";
+    roll.forEach((v, k) => {
+      const p = privs[k], name = p?.name || v.name || "eleitor " + v.i, link = voterLink(eid, adm.voterSecret(v.i));
+      const voted = st.papers.get(v.f);
+      const msg = "Olá, " + name + ". Este é o seu link pessoal para votar na eleição «" + E.title + "», organizada por " + E.by + ". Não o encaminhe a ninguém:\n" + link;
+      const el = document.createElement("div"); el.className = "voter" + (sent.has(v.f) ? " sent" : "");
+      el.innerHTML = `<span class="pill">${v.i}</span><span class="who">${esc(name)} ${p?.contact ? `<small>· ${esc(p.contact)}</small>` : ""} ${E.display === "digitais" ? `<small class="mono">· ${N.voterCode(v.f)}</small>` : ""} ${voted ? `<small>· <b>votou</b> às ${fmtHM(voted.t)}</small>` : ""}</span><div class="row"></div>`;
+      const row = el.querySelector(".row"), mark = () => { sent.add(v.f); el.classList.add("sent"); };
+      if (st.phase === "preparo" || st.phase === "aberta") {
+        row.append(sendButtons(p?.contact, "Seu link de votação: " + E.title, msg, mark));
+        const c = document.createElement("button"); c.className = "btn small"; c.type = "button"; c.textContent = "Copiar link";
+        const note = document.createElement("span"); note.className = "small muted";
+        c.addEventListener("click", () => { copyText(link, note); mark(); });
+        const q = document.createElement("button"); q.className = "btn small"; q.type = "button"; q.textContent = "QR";
+        q.addEventListener("click", () => { showQr(link, "Link de " + name, "A pessoa escaneia com a câmera do celular e guarda o link que abrir."); mark(); });
+        row.append(c, q);
+        if (prep) {
+          const d = document.createElement("button"); d.className = "btn small danger-btn"; d.type = "button"; d.textContent = confirmDel === v.i ? "Confirmar exclusão" : "Excluir";
+          d.addEventListener("click", async () => { if (confirmDel !== v.i) { confirmDel = v.i; render(); return; } confirmDel = null; const r = await post("admin", { t: adm.t, acao: "excluir", i: v.i }); if (!r.ok) alertMsg(r.error); render(); });
+          row.append(d);
+        }
+        row.append(note);
+      }
+      box.append(el);
+    });
+    const h = resultsHtml(st); $("aResults").hidden = !h; $("aResultsList").innerHTML = h;
+  }
+  live(render);
+}
+
+// ================= Eleitor =================
+function viewVoter() {
+  $("viewVoter").hidden = false;
+  const f = /^[0-9a-f]{32}$/.test(voterS || "") ? N.fingerprint(voterS) : null;
+  const rcKey = "rc:" + eid + ":" + f;
+  const sel = new Map(); // disputa → { skip: bool, choices: [...] } ; ausente = ainda não escolheu
+  let step = "cedula", busy = false, voteErr = "";
+  $("vBoard").href = BASE + "#e=" + eid;
+  const receipt = () => LSread()[rcKey] || null;
+
+  function raceHtml(race) {
+    const s = sel.get(race.race), ch = s?.choices || [], ranked = race.kind === "ordenada";
+    const rankOf = (c) => ch.findIndex((x) => (c.option ? x.option === c.option : x.write_in === c.write_in));
+    const opts = race.options.map((o) => { const k = rankOf({ option: o.id }); return `<button class="choice" type="button" data-race="${race.race}" data-opt="${esc(o.id)}" aria-pressed="${k >= 0}">${ranked && k >= 0 ? `<span class="rank">${k + 1}º</span> ` : ""}${esc(o.label)}</button>`; }).join("");
+    const wis = ch.filter((c) => c.write_in).map((c) => `<button class="choice" type="button" data-race="${race.race}" data-wi="${esc(c.write_in)}" aria-pressed="true">${ranked ? `<span class="rank">${rankOf(c) + 1}º</span> ` : ""}«${esc(c.write_in)}» <small>(outro nome; toque para tirar)</small></button>`).join("");
+    const wiBox = race.writeIn && !ch.some((c) => c.write_in) ? `<div class="row wi"><input type="text" maxlength="100" placeholder="Outro nome" data-wiin="${race.race}" aria-label="Outro nome em ${esc(race.q)}"><button class="btn small" type="button" data-wiadd="${race.race}">${ranked ? "Incluir na ordem" : "Votar neste nome"}</button></div>` : "";
+    return `<div class="race" data-r="${race.race}"><p class="question">${esc(race.q)}</p><p class="small muted">${esc(kindText(race))}${ranked ? ". Toque nos nomes na ordem da sua preferência; toque de novo para tirar." : ""}</p>` +
+      `<div class="choices">${opts}${wis}</div>${wiBox}` +
+      `<div class="row"><button class="choice abst" type="button" data-blank="${race.race}" aria-pressed="${!!s && !s.skip && !ch.length}">Em branco</button><button class="choice abst" type="button" data-skip="${race.race}" aria-pressed="${!!s?.skip}">Não votar nesta disputa</button></div></div>`;
+  }
+  function bindBallot(st) {
+    const E = st.election, cur = $("vCurrent"), raceOf = (id) => E.races.find((r) => r.race === id);
+    const get = (id) => { const s = sel.get(id); return s && !s.skip ? s : { skip: false, choices: [] }; };
+    cur.querySelectorAll("[data-opt]").forEach((b) => b.addEventListener("click", () => {
+      const race = raceOf(b.dataset.race), s = get(race.race), k = s.choices.findIndex((c) => c.option === b.dataset.opt);
+      if (k >= 0) s.choices.splice(k, 1); else if (race.kind === "ordenada") s.choices.push({ option: b.dataset.opt }); else s.choices = [{ option: b.dataset.opt }];
+      sel.set(race.race, s); render();
+    }));
+    cur.querySelectorAll("[data-wi]").forEach((b) => b.addEventListener("click", () => { const s = get(b.dataset.race); s.choices = s.choices.filter((c) => c.write_in !== b.dataset.wi); sel.set(b.dataset.race, s); render(); }));
+    cur.querySelectorAll("[data-wiadd]").forEach((b) => b.addEventListener("click", () => {
+      const race = raceOf(b.dataset.wiadd), inp = cur.querySelector(`[data-wiin="${race.race}"]`), w = inp.value.normalize("NFC").replace(/\s+/g, " ").trim();
+      if (!w) { inp.focus(); return; }
+      if (race.options.some((o) => o.label.toLowerCase() === w.toLowerCase())) { voteErr = "«" + w + "» já está entre as opções: toque no nome."; render(); return; }
+      const s = get(race.race); if (race.kind === "ordenada") s.choices.push({ write_in: w }); else s.choices = [{ write_in: w }];
+      voteErr = ""; sel.set(race.race, s); render();
+    }));
+    cur.querySelectorAll("[data-blank]").forEach((b) => b.addEventListener("click", () => { sel.set(b.dataset.blank, { skip: false, choices: [] }); render(); }));
+    cur.querySelectorAll("[data-skip]").forEach((b) => b.addEventListener("click", () => { sel.set(b.dataset.skip, { skip: true, choices: [] }); render(); }));
+    $("vReview")?.addEventListener("click", () => {
+      const missing = E.races.filter((r) => !sel.has(r.race));
+      if (missing.length) { voteErr = "Falta escolher em: " + missing.map((r) => r.q).join(", ") + " (ou marque «Em branco» ou «Não votar nesta disputa»)."; render(); return; }
+      if (E.races.every((r) => sel.get(r.race).skip)) { voteErr = "Vote em pelo menos uma disputa."; render(); return; }
+      voteErr = ""; step = "revisar"; render(); window.scrollTo({ top: $("vCurrent").offsetTop - 20, behavior: "smooth" });
+    });
+  }
+  async function send(st) {
+    const E = st.election;
+    busy = true; voteErr = ""; render(); await tick();
+    try {
+      const papel = [];
+      for (const race of E.races) {
+        const s = sel.get(race.race); if (s.skip) continue;
+        const P = G.params(E.eid, race.race, st.N), ballot = G.encodeBallot(E.eid, race.race, s.choices);
+        papel.push({ race: race.race, ...G.buildBallot(P, f, ballot) }); await tick();
+      }
+      // o comprovante (com r) fica neste aparelho antes de enviar: se a página recarregar, ele não se perde
+      const rc = N.makeReceipt(st, f, papel);
+      LSwrite((d) => { d[rcKey] = rc; });
+      const r = await post("votar", { s: voterS, papel });
+      if (!r.ok) {
+        // o comprovante só fica se a cédula no quadro for esta mesma (resposta perdida e reenvio, por exemplo)
+        try { await fetchEvents(); } catch {}
+        const p = board.st.papers.get(f), same = p && p.codes.length === rc.races.length && p.codes.every((x) => rc.races.some((y) => y.race === x.race && y.c === x.c));
+        if (!same) LSwrite((d) => { delete d[rcKey]; });
+        voteErr = r.error || "Não foi possível votar."; step = "cedula";
+      }
+      else step = "feito";
+    } catch (e) { voteErr = e.message; }
+    busy = false; render();
+  }
+  function receiptHtml(st, rc) {
+    const E = st.election, checks = N.checkReceipt(st, rc);
+    const rows = rc.races.map((x, k) => {
+      const race = E.races.find((r) => r.race === x.race), ch = G.parseBallot(E.eid, x.race, x.ballot).choices, c = checks[k];
+      const status = c.codeOk ? (c.ballotOk === true ? "✓ código no quadro · ✓ cédula na lista apurada" : c.ballotOk === false ? "✓ código no quadro · ✗ cédula fora da lista apurada" : "✓ código no quadro") : "✗ código não encontrado no quadro";
+      return `<div class="item"><div class="head"><b>${esc(race.q)}</b><span class="mono code">${N.checkCodeShort(x.c)}</span></div><p>${esc(choicesText(race, ch))}</p><p class="small ${c.codeOk && c.ballotOk !== false ? "ok-t" : "bad-t"}">${status}</p></div>`;
+    }).join("");
+    const bad = checks.some((c) => !c.codeOk || c.ballotOk === false);
+    return `<h2>Seu comprovante</h2><p class="small">Os códigos ao lado de cada disputa estão no quadro público, ao lado do seu ${E.display === "nomes" ? "nome" : "código"}. ${st.phase === "apurada" ? "A apuração já saiu: este aparelho conferiu que as suas cédulas estão na lista publicada." : "Depois da apuração, esta página confere sozinha que as suas cédulas estão na lista publicada."}</p>` +
+      `<div class="items">${rows}</div>` + (bad ? `<div class="msg bad">Algo não confere no seu comprovante. Baixe-o e avise o organizador.</div>` : "") +
+      `<div class="row"><button class="btn small" id="vRcDown" type="button">Baixar o comprovante</button><a class="btn small" target="_blank" rel="noopener" href="${BASE}#e=${eid}&f=${f}">Ver no quadro</a></div>` +
+      `<p class="small muted">O comprovante mostra como você votou: guarde-o para você e não o mostre a ninguém. Ele fica só neste aparelho; sem ele, ninguém consegue refazer a conferência da sua cédula.</p>`;
+  }
+  function render() {
+    const st = board.st;
+    if (!f) { $("fatal").hidden = false; $("fatal").textContent = "Este link de votação está incompleto. Peça um novo ao organizador."; return; }
+    if (board.missing) { $("fatal").hidden = false; $("fatal").textContent = "Eleição não encontrada: o link está errado ou o quadro já foi apagado."; return; }
+    if (!st?.election) return;
+    const E = st.election, me = st.roll.get(f), onList = st.frozen ? st.frozen.has(f) : !!me;
+    $("vTitle").textContent = E.title;
+    $("vHello").innerHTML = onList ? "Olá" + (me?.name ? ", <b>" + esc(me.name) + "</b>" : "") + ". Este é o seu link pessoal; não o encaminhe." + (E.display === "digitais" ? ` <span class="small muted">Seu código no quadro: <span class="mono">${N.voterCode(f)}</span></span>` : "") : "<b>Este link não está na lista de eleitores desta eleição.</b>";
+    $("vSecrecy").textContent = SECRECY;
+    const [cls, txt] = checkText(); $("vCheck").textContent = txt; $("vCheck").style.color = cls === "bad" ? "var(--bad)" : "";
+    const cur = $("vCurrent"), paperOnBoard = st.papers.get(f), rc = receipt();
+    $("vReceipt").hidden = !rc || !paperOnBoard;
+    if (rc && paperOnBoard) { $("vReceipt").innerHTML = receiptHtml(st, rc); $("vRcDown").addEventListener("click", () => download("comprovante-" + slug(E.title) + ".json", { ...rc, aviso: "Este comprovante mostra como você votou. Guarde-o e não o mostre a ninguém. Para conferir: python3 tools/ng_verify.py ata.json --receipt este-arquivo.json" })); }
+    const fim = E.fim && st.phase === "aberta" ? ` A votação se encerra às ${fmtDT(E.fim)}.` : "";
+    if (!onList) cur.innerHTML = `<h2>Sem cédula</h2><p class="muted">Se você deveria votar nesta eleição, fale com o organizador.</p>`;
+    else if (st.phase === "preparo") cur.innerHTML = `<h2>A votação ainda não abriu</h2><p class="muted small">Esta página se atualiza sozinha quando o organizador abrir a votação. Você pode deixá-la aberta, ou voltar depois pelo mesmo link.</p><p class="small">Disputas: ${esc(E.races.map((r) => r.q).join(" · "))}.</p>`;
+    else if (paperOnBoard) {
+      cur.innerHTML = rc ? `<h2>Seu voto está no quadro</h2><p>Registrado às ${fmtHM(paperOnBoard.t)}.${st.phase === "aberta" ? " Aguarde a apuração." + fim : ""}</p>`
+        : `<h2>Já há uma cédula com o seu link</h2><div class="msg warn">Registrada às ${fmtHM(paperOnBoard.t)}, de outro aparelho. Se foi você, está tudo certo (o comprovante ficou naquele aparelho). Se não foi, avise o organizador.</div>`;
+    } else if (st.phase !== "aberta") cur.innerHTML = `<h2>Votação encerrada</h2><p class="muted">Você não votou nesta eleição.</p>`;
+    else if (step === "revisar" || busy) {
+      const list = E.races.map((r) => { const s = sel.get(r.race); return `<li><b>${esc(r.q)}:</b> ${s.skip ? "<span class=\"muted\">não vota nesta disputa</span>" : esc(choicesText(r, s.choices))}</li>`; }).join("");
+      cur.innerHTML = `<h2>Confira o seu voto</h2><ul class="review">${list}</ul><p class="small muted">Depois de enviado, o voto não pode ser mudado.</p>` +
+        `<div class="row"><button class="btn primary" id="vSend" type="button" ${busy ? "disabled" : ""}>${busy ? "Preparando e enviando a cédula…" : "Confirmar e enviar"}</button><button class="btn" id="vBack" type="button" ${busy ? "disabled" : ""}>Voltar e mudar</button></div>` + (voteErr ? `<div class="msg bad">${esc(voteErr)}</div>` : "");
+      $("vSend").addEventListener("click", () => send(st));
+      $("vBack").addEventListener("click", () => { step = "cedula"; render(); });
+    } else {
+      cur.innerHTML = `<div class="row" style="justify-content:space-between"><h2>Sua cédula</h2><span class="pill on">${st.papers.size} de ${st.N} votaram</span></div><p class="small muted">${E.races.length === 1 ? "Uma disputa." : E.races.length + " disputas."}${fim}</p>` +
+        E.races.map(raceHtml).join("") + `<div class="row"><button class="btn primary" id="vReview" type="button">Revisar o voto</button></div>` + (voteErr ? `<div class="msg bad">${esc(voteErr)}</div>` : "");
+      bindBallot(st);
+    }
+    const h = resultsHtml(st); $("vResults").hidden = !h; $("vResultsList").innerHTML = h;
+  }
+  live(render);
+}
+
+// ================= Quadro =================
+function viewBoard() {
+  $("viewBoard").hidden = false;
+  const target = H.get("f");
+  let scrolled = false;
+  const who = (f) => { const n = board.st?.election?.display === "nomes" ? nameOf(f) : null; return n ? esc(n) : `<span class="mono">${N.voterCode(f)}</span>`; };
+  const describe = (e, st) => {
+    const raceQ = (id) => esc(st.election?.races.find((r) => r.race === id)?.q || id);
+    switch (e.type) {
+      case "criada": return `Eleição criada por ${esc(e.by)}: ${e.races.length === 1 ? "uma disputa" : e.races.length + " disputas"} (${e.races.map((r) => esc(r.q)).join(", ")})` + (e.fim ? ` · encerramento previsto ${fmtDT(e.fim)}` : "");
+      case "eleitor-incluido": return `Eleitor ${e.i} incluído: ${who(e.f)}`;
+      case "eleitor-excluido": return `Eleitor ${e.i} excluído`;
+      case "aberta": return `Votação aberta · lista congelada com ${e.N} eleitores`;
+      case "cedula": return `Cédula de ${who(e.f)} · ` + e.codes.map((x) => `${raceQ(x.race)}: <span class="mono">${N.checkCodeShort(x.c)}</span>`).join(" · ");
+      case "encerrada": return e.auto ? "Votação encerrada no horário previsto" : "Votação encerrada pelo organizador";
+      case "apurada": return "Apuração publicada: as cédulas de cada disputa, em ordem, e r⁺";
+    }
+    return esc(e.type);
+  };
+  $("bAta").addEventListener("click", () => {
+    const st = board.st; if (!st?.election) return;
+    download("ata-eleicao-" + slug(st.election.title) + ".json", { format: N.VERSION, election: eid, events: board.events, transcript: st.frozen ? N.transcriptOf(st) : null });
+  });
+  function nowHtml(st) {
+    const E = st.election;
+    if (!st.ok || board.changed) return `<p class="kicker">Resultado</p><p class="big" style="color:var(--bad)">Não confere</p><p class="muted">Este quadro falhou na conferência feita neste aparelho. Não aceite este resultado: baixe a ata e avise o organizador.</p>`;
+    if (st.phase === "preparo") return `<p class="question">A votação ainda não abriu.</p><p class="muted">${st.roll.size} ${st.roll.size === 1 ? "eleitor" : "eleitores"} na lista · ${E.races.length === 1 ? "uma disputa" : E.races.length + " disputas"}</p>`;
+    if (st.phase === "aberta") return `<p class="kicker">Votação aberta</p><p class="big">${st.papers.size} <span class="muted" style="font-size:.5em">de ${st.N} votaram</span></p>` + (E.fim ? `<p class="muted">Encerramento previsto: ${fmtDT(E.fim)}</p>` : "");
+    if (st.phase === "encerrada") return `<p class="big">Apurando…</p>`;
+    return `<p class="kicker">Resultado</p><p class="question">${st.papers.size} de ${st.N} votaram.</p><p class="small muted">Para cada disputa, a lista de cédulas abaixo foi conferida neste aparelho contra os códigos do quadro.</p>`;
+  }
+  function render() {
+    const st = board.st; if (board.missing) { $("fatal").hidden = false; $("fatal").textContent = "Eleição não encontrada: o link está errado ou o quadro já foi apagado."; return; }
+    if (!st?.election) return;
+    const mine = new Set(Object.keys(LSread()).filter((k) => k.startsWith("rc:" + eid + ":")).map((k) => k.split(":")[2]));
+    $("bNow").innerHTML = `<p class="kicker">${esc(st.election.title)}</p>` + nowHtml(st);
+    $("bTitle").textContent = st.election.title; $("bSecrecy").textContent = SECRECY;
+    const [cls, txt] = checkText(); $("bCheck").className = "msg " + cls; $("bCheck").textContent = txt;
+    $("bDelete").textContent = board.deleteAt ? deleteText(board.deleteAt) : "";
+    const h = resultsHtml(st, { lists: true }); $("bResults").hidden = !h; $("bResultsList").innerHTML = h;
+    const evs = [...board.events].reverse();
+    $("bEvents").innerHTML = evs.map((e) => {
+      const cls = [e.type === "cedula" && mine.has(e.f) ? "mine" : "", e.type === "cedula" && e.f === target ? "target" : ""].filter(Boolean).join(" ");
+      return `<li${cls ? ` class="${cls}"` : ""}${e.type === "cedula" ? ` data-f="${e.f}"` : ""}><span>${fmtTime(e.t)}</span><span>${describe(e, st)}${e.type === "cedula" && mine.has(e.f) ? " · <b>votada neste aparelho</b>" : ""}</span></li>`;
+    }).join("");
+    if (target && !scrolled) { const li = document.querySelector(`#bEvents li[data-f="${target}"]`); if (li) { li.scrollIntoView({ block: "center" }); scrolled = true; } }
+  }
+  live(render);
+}
+
+// ---- qual visão
+if (!eid) viewCreate();
+else if (!N.EID.test(eid)) { $("fatal").hidden = false; $("fatal").textContent = "Link inválido."; }
+else if (adminM && /^[0-9a-f]{64}$/.test(adminM)) { viewAdmin().catch((e) => { $("fatal").hidden = false; $("fatal").textContent = e.message; }); }
+else if (voterS !== null) viewVoter();
+else viewBoard();
+window.addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>
