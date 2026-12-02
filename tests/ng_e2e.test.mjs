@@ -182,6 +182,7 @@ test("NG e2e: election with 2 races and 4 voters, from setup to verified tally; 
   }, JSON.stringify({ events: t, deleteAt: Date.now() + 864e5 }));
   await bad.goto(base + "/votacao-ng/#e=" + eid);
   await waitText(bad, "#bCheck", /não confere/);
+  await waitText(bad, "#bNow", /Não confere/);  // the headline must say the result fails, not "Apurando…"
   assert.match(await textOf(bad, "#bCheck"), /power-sum|potência/);
   await shot(bad, "5-board-tampered");
   const tr = N.verifyBoard(evs); const badTr = structuredClone(N.transcriptOf(tr));

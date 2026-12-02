@@ -1121,6 +1121,7 @@ function viewBoard() {
   });
   function nowHtml(st) {
     const E = st.election;
+    if (!st.ok || board.changed) return `<p class="kicker">Resultado</p><p class="big" style="color:var(--bad)">Não confere</p><p class="muted">Este quadro falhou na conferência feita neste aparelho. Não aceite este resultado: baixe a ata e avise o organizador.</p>`;
     if (st.phase === "preparo") return `<p class="question">A votação ainda não abriu.</p><p class="muted">${st.roll.size} ${st.roll.size === 1 ? "eleitor" : "eleitores"} na lista · ${E.races.length === 1 ? "uma disputa" : E.races.length + " disputas"}</p>`;
     if (st.phase === "aberta") return `<p class="kicker">Votação aberta</p><p class="big">${st.papers.size} <span class="muted" style="font-size:.5em">de ${st.N} votaram</span></p>` + (E.fim ? `<p class="muted">Encerramento previsto: ${fmtDT(E.fim)}</p>` : "");
     if (st.phase === "encerrada") return `<p class="big">Apurando…</p>`;
