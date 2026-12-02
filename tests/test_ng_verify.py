@@ -99,6 +99,26 @@ class Election(unittest.TestCase):
         # count above N: N lowered to the number of codes minus one (eligible list removed)
         rejects(lambda t: (t.pop("eligible"), t.update(N=2)))
 
+    def test_receipt_and_untallied(self):
+        case = VEC["cases"][2]
+        tr = case["transcript"]
+        sub = case["detail"][0]["submissions"][1]
+        rc = {"election": tr["election"], "voter": sub["voter"],
+              "races": [{"race": case["detail"][0]["race"], "ballot": sub["ballot"], "r": sub["r"], "c": sub["c"]}]}
+        self.assertEqual(V.check_receipt(tr, rc), [])
+        bad = copy.deepcopy(rc)
+        bad["voter"] = "eleitor-001" if sub["voter"] != "eleitor-001" else "eleitor-002"
+        self.assertNotEqual(V.check_receipt(tr, bad), [])
+        bad = copy.deepcopy(rc)
+        bad["races"][0]["ballot"] = V.encode_ballot(tr["election"], rc["races"][0]["race"], [{"option": "clara"}])
+        self.assertNotEqual(V.check_receipt(tr, bad), [])
+        # before the tally: proofs and codes only
+        open_tr = copy.deepcopy(tr)
+        for race in open_tr["races"]:
+            race["tally"] = None
+        self.assertEqual(V.verify_election(open_tr), [])
+        self.assertEqual(V.check_receipt(open_tr, rc), [])
+
     def test_cli(self):
         tool = os.path.join(ROOT, "tools", "ng_verify.py")
         with tempfile.TemporaryDirectory() as d:

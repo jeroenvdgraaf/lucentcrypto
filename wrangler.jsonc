@@ -15,8 +15,9 @@
     "OTS_CALENDARS": "[]"
   },
   // Lucent Votação: um Durable Object (SQLite) por reunião, o quadro público (worker/votacao.js).
-  "durable_objects": { "bindings": [{ "name": "SESSAO", "class_name": "Sessao" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sessao"] }],
+  // Lucent Votação NG: um Durable Object (SQLite) por eleição (worker/votacao-ng.js).
+  "durable_objects": { "bindings": [{ "name": "SESSAO", "class_name": "Sessao" }, { "name": "ELEICAO", "class_name": "Eleicao" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sessao"] }, { "tag": "v2", "new_sqlite_classes": ["Eleicao"] }],
   "assets": {
     "directory": "dist",
     "binding": "ASSETS",

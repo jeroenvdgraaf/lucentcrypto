@@ -237,11 +237,12 @@ export function powerSums(N, ms) { const Ps = new Array(N + 1).fill(0n); for (co
 
 // ---- universal verification (section 8)
 // race: { race, codes: [{ voter, c, proof }], tally: { ballots, r_plus } }; eligible: Set of voter ids or null.
-export function verifyRace(P, race, eligible = null) {
+// checkProofs = false: the caller has already verified every proof (the board does it ballot by ballot).
+export function verifyRace(P, race, eligible = null, { checkProofs = true } = {}) {
   const problems = [], fail = (s) => { problems.push(s); };
   try {
-    const codes = race.codes, T = race.tally;
-    if (!Array.isArray(codes) || !T || !Array.isArray(T.ballots)) throw new Error("malformed race");
+    const codes = race.codes, T = race.tally; // tally null: not tallied yet (proofs and codes only)
+    if (!Array.isArray(codes) || !(T === null || T && Array.isArray(T.ballots))) throw new Error("malformed race");
     const ids = new Set(), cs = new Set();
     for (const x of codes) {
       try { checkVoterId(x.voter); } catch { fail("invalid voter id"); continue; }
@@ -249,7 +250,8 @@ export function verifyRace(P, race, eligible = null) {
       if (eligible && !eligible.has(x.voter)) fail("voter " + x.voter + " is not eligible");
       if (cs.has(x.c)) fail("repeated check code " + x.c); cs.add(x.c);
     }
-    if (!verifyProofs(P, codes)) fail("a proof of well-formedness does not verify");
+    if (checkProofs && !verifyProofs(P, codes)) fail("a proof of well-formedness does not verify");
+    if (T === null) { if (codes.length > P.N) fail("more check codes (" + codes.length + ") than eligible voters (" + P.N + ")"); return { ok: problems.length === 0, problems }; }
     const n = T.ballots.length;
     if (n !== codes.length) fail("number of ballots (" + n + ") differs from number of check codes (" + codes.length + ")");
     if (n > P.N) fail("more ballots (" + n + ") than eligible voters (" + P.N + ")");

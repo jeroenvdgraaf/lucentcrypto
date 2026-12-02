@@ -24,6 +24,7 @@ test("build.sh: home, /sorteios/, /amigo-oculto/, /embaralhamento/, /spec/, /ver
   same("votacao/core.mjs", "votacao/core.mjs");
   same("votacao/verifica.mjs", "votacao/verifica.mjs");
   same("votacao/vendor/noble.mjs", "votacao/vendor/noble.mjs");
+  for (const f of ["index.html", "core.mjs", "ng.mjs", "verifica.mjs"]) same("votacao-ng/" + f, "votacao-ng/" + f);
   same("en/votacao/index.html", "en/votacao/index.html");
   same("en/sorteios/index.html", "en/sorteios/index.html");
   same("en/embaralhamento/index.html", "en/embaralhamento/index.html");

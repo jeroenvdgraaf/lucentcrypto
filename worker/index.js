@@ -9,6 +9,8 @@
 //
 // /api/votacao/... o quadro da Lucent Votação (worker/votacao.js, um Durable Object por reunião).
 //
+// /api/votacao-ng/... o quadro da Lucent Votação NG (worker/votacao-ng.js, um Durable Object por eleição).
+//
 // /api/relay/...  o relay de carimbo de tempo (relay/src/index.js, SPEC 6.2) no próprio site:
 //                 POST /api/relay/v1/timestamp, POST /api/relay/v1/ots/upgrade. Recebe só o hash do lacre.
 //
@@ -21,7 +23,8 @@
 // esta rota não pode alterar um resultado sem que a conferência falhe.
 import { handle as relay } from "../relay/src/index.js";
 import { handleVotacao, Sessao } from "./votacao.js";
-export { Sessao };
+import { handleVotacaoNG, Eleicao } from "./votacao-ng.js";
+export { Sessao, Eleicao };
 
 const UPSTREAM = "https://beacon.inmetro.gov.br/beacon/2.1/";
 const ALLOWED = /^\/api\/inmetro\/(pulse|pulse\/time\/\d{10,16}|chain\/\d{1,4}\/pulse\/\d{1,12})$/;
@@ -58,6 +61,7 @@ export default {
       return relay(new Request(u.toString(), request), env);
     }
     if (url.pathname.startsWith("/api/votacao/")) return handleVotacao(request, env);
+    if (url.pathname.startsWith("/api/votacao-ng/")) return handleVotacaoNG(request, env);
     if (request.method !== "GET") return new Response("Método não permitido.\n", { status: 405 });
     const m = url.pathname.match(ALLOWED);
     if (!m) return new Response("Rota desconhecida.\n", { status: 404 });

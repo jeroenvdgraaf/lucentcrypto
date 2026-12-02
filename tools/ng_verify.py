@@ -6,7 +6,9 @@
 Standard library only. ristretto255 (RFC 9496) is implemented here from the RFC, not shared with
 the JavaScript code, so that the two implementations check each other.
 
-Usage: python3 tools/ng_verify.py transcript.json
+Usage: python3 tools/ng_verify.py transcript.json [--receipt comprovante.json]
+  transcript.json: the public transcript, or the "ata" downloaded from the board page (which contains it).
+  --receipt: also checks a voter's receipt (individual verification).
 Exit status: 0 = the transcript verifies, 1 = it does not, 2 = usage or file error.
 """
 import hashlib
@@ -438,8 +440,8 @@ def power_sums(N, ms):
 def verify_race(P, race, eligible=None):
     problems = []
     try:
-        codes, T = race["codes"], race["tally"]
-        if not isinstance(codes, list) or not isinstance(T, dict) or not isinstance(T.get("ballots"), list):
+        codes, T = race["codes"], race["tally"]   # tally null: not tallied yet (proofs and codes only)
+        if not isinstance(codes, list) or not (T is None or isinstance(T, dict) and isinstance(T.get("ballots"), list)):
             raise ValueError("malformed race")
         ids, cs = set(), set()
         for x in codes:
@@ -458,6 +460,10 @@ def verify_race(P, race, eligible=None):
             cs.add(x.get("c"))
         if not verify_proofs(P, codes):
             problems.append("a proof of well-formedness does not verify")
+        if T is None:
+            if len(codes) > P.N:
+                problems.append("more check codes (%d) than eligible voters (%d)" % (len(codes), P.N))
+            return problems
         ballots = T["ballots"]
         n = len(ballots)
         if n != len(codes):
@@ -563,17 +569,56 @@ def build_ballot(P, voter, ballot, rng):
             "proof": base64.urlsafe_b64encode(raw).decode().rstrip("=")}
 
 
+def check_receipt(tr, rc):
+    """Individual verification: each check code of the receipt is recomputed from (ballot, r), found next to
+    the voter, and (if tallied) the ballot is in the published list. Returns the list of problems."""
+    problems = []
+    if rc.get("election") != tr.get("election"):
+        return ["the receipt is for another election"]
+    races = {r["race"]: r for r in tr["races"]}
+    for x in rc.get("races", []):
+        race = races.get(x.get("race"))
+        if race is None:
+            problems.append("race %s is not in the transcript" % x.get("race"))
+            continue
+        P = Params(tr["election"], x["race"], tr["N"])
+        try:
+            c = encode(check_code(P, ballot_hash(tr["election"], x["race"], x["ballot"]), scalar_from_hex(x["r"]))).hex()
+        except (ValueError, KeyError, TypeError):
+            problems.append("race %s: malformed receipt" % x.get("race"))
+            continue
+        if c != x.get("c") or not any(y["voter"] == rc.get("voter") and y["c"] == c for y in race["codes"]):
+            problems.append("race %s: the check code is not on the board next to this voter" % x["race"])
+        if race.get("tally") and x["ballot"] not in race["tally"]["ballots"]:
+            problems.append("race %s: the ballot is not in the published list" % x["race"])
+    return problems
+
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    # the page's download ("ata") wraps the transcript together with the event list
+    return data["transcript"] if isinstance(data, dict) and isinstance(data.get("transcript"), dict) else data
+
+
 def main(argv):
-    if len(argv) != 2:
+    args = argv[1:]
+    receipt = None
+    if len(args) == 3 and args[1] == "--receipt":
+        receipt = args[2]
+        args = args[:1]
+    if len(args) != 1:
         print(__doc__.strip(), file=sys.stderr)
         return 2
     try:
-        with open(argv[1], encoding="utf-8") as f:
-            tr = json.load(f)
+        tr = load(args[0])
+        rc = load(receipt) if receipt else None
     except (OSError, ValueError) as e:
-        print("cannot read %s: %s" % (argv[1], e), file=sys.stderr)
+        print("cannot read: %s" % e, file=sys.stderr)
         return 2
     problems = verify_election(tr)
+    if not problems and rc is not None:
+        problems = check_receipt(tr, rc)
     if problems:
         print("DOES NOT VERIFY")
         for pr in problems:
@@ -581,6 +626,9 @@ def main(argv):
         return 1
     print("OK: election %s, N = %d" % (tr["election"], tr["N"]))
     for race in tr["races"]:
+        if not race.get("tally"):
+            print("  race %s: %d check codes, not tallied yet" % (race["race"], len(race["codes"])))
+            continue
         counts = {}
         for b in race["tally"]["ballots"]:
             first = json.loads(b)["choices"][:1]
@@ -588,6 +636,8 @@ def main(argv):
             counts[key] = counts.get(key, 0) + 1
         print("  race %s: %d ballots; first choices %s" % (race["race"], len(race["tally"]["ballots"]),
                                                           ", ".join("%s %d" % kv for kv in sorted(counts.items()))))
+    if rc is not None:
+        print("  receipt of voter %s: every check code found%s" % (rc.get("voter"), ", every ballot in the list" if all(r.get("tally") for r in tr["races"]) else ""))
     return 0
 
 
