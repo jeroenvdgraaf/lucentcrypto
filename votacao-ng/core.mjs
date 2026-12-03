@@ -37,7 +37,8 @@ export const voterCode = (f) => code40(unhex(f));
 export const checkCodeShort = (cHex) => code40(unhex(cHex));
 
 // ---- races (fixed at creation)
-// { race: "r1", q: "Presidente", kind: "simples" | "ordenada", options: [{ id: "o1", label: "Ana" }, ...], writeIn: bool }
+// { race: "r1", q: "Presidente", kind: "simples" | "ordenada", options: [{ id: "o1", label: "Ana" }, ...], writeIn: bool, blank?: bool }
+// blank (default true): the voter may vote blank or skip the race; false: every ballot paper must choose here.
 export function checkRaces(races) {
   if (!Array.isArray(races) || races.length < 1 || races.length > MAX_RACES) return "número de disputas";
   const ids = new Set();
@@ -48,6 +49,7 @@ export function checkRaces(races) {
     if (!textOk(r.q, MAX_QUESTION)) return "pergunta da disputa";
     if (!KINDS.includes(r.kind)) return "tipo da disputa";
     if (typeof r.writeIn !== "boolean") return "voto em outro nome";
+    if ("blank" in r && typeof r.blank !== "boolean") return "voto em branco";
     if (!Array.isArray(r.options) || r.options.length < (r.writeIn ? 1 : 2) || r.options.length > MAX_OPTIONS) return "opções da disputa";
     const oi = new Set(), ol = new Set();
     for (const o of r.options) {
@@ -56,7 +58,7 @@ export function checkRaces(races) {
       oi.add(o.id); ol.add(o.label.toLowerCase());
       if (Object.keys(o).length !== 2) return "opção";
     }
-    if (Object.keys(r).length !== 5) return "disputa";
+    if (Object.keys(r).length !== ("blank" in r ? 6 : 5)) return "disputa";
   }
   return null;
 }
@@ -65,6 +67,7 @@ export function checkRaces(races) {
 export function choicesAllowed(race, choices) {
   if (!Array.isArray(choices)) return false;
   if (race.kind === "simples" && choices.length > 1) return false;
+  if (!choices.length && race.blank === false) return false;
   const ids = new Set(race.options.map((o) => o.id));
   let wi = 0;
   for (const c of choices) {
@@ -178,6 +181,7 @@ function apply(st, ev, cache) {
       if (!st.frozen.has(ev.f)) throw new Error("eleitor fora da lista");
       if (st.papers.has(ev.f)) throw new Error("segunda cédula do mesmo eleitor");
       if (!Array.isArray(ev.codes) || !ev.codes.length || ev.codes.length > E.races.length) throw new Error("cédula vazia");
+      for (const r of E.races) if (r.blank === false && !ev.codes.some((x) => x && x.race === r.race)) throw new Error("falta a disputa obrigatória " + r.race);
       const seen = new Set();
       for (const x of ev.codes) {
         if (!x || !st.codes.has(x.race) || seen.has(x.race)) throw new Error("disputa inexistente ou repetida");
