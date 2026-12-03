@@ -148,7 +148,7 @@ def glass(sel, page=True):
 {sel} .btn.primary:hover:not(:disabled), {sel} button.primary:hover:not(:disabled) {{ background: linear-gradient(180deg, #f6e6d2, #ecd2b3); color: #241f19; }}
 {sel} input[type=text], {sel} textarea {{ border-radius: 14px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }}
 {sel} .choice, {sel} .radios label {{ border-radius: 16px; border: 1px solid rgba(139,115,85,.22); background: rgba(255,255,255,.60); }}
-{sel} .choice:has(input:checked), {sel} .radios label:has(input:checked) {{ border-color: rgba(74,122,85,.55); background: rgba(74,122,85,.08); box-shadow: 0 0 0 2px rgba(74,122,85,.15); }}
+{sel} .choice:has(input:checked), {sel} .radios label:has(input:checked), {sel} .choice[aria-pressed="true"] {{ border-color: rgba(74,122,85,.75); background: rgba(74,122,85,.14); box-shadow: 0 0 0 2px rgba(74,122,85,.25); color: #1f3a27; }}
 {sel} input[type=radio], {sel} input[type=checkbox] {{ accent-color: #4a7a55; }}
 {sel} .msg, {sel} .pill {{ border-radius: 12px; }}
 @media (max-width: 600px) {{ {sel} .panel, {sel} .card {{ padding: 18px 16px 16px; }} }}

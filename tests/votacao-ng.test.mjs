@@ -20,7 +20,7 @@ const RACES = [
 ];
 const b64u = (b) => Buffer.from(b).toString("base64url");
 let n = 0;
-function setup({ voters = 4, fim, display = "nomes" } = {}) {
+function setup({ voters = 4, fim, display = "nomes", races = RACES } = {}) {
   const ns = namespace(Eleicao, {}), env = { ELEICAO: ns, ASSETS: { fetch: async () => new Response("asset") } };
   const eid = b64u(N.randBytes(16)), m = N.hex(N.randBytes(32)), adm = N.deriveAdmin(m);
   const call = async (action, body, method = "POST") => {
@@ -29,7 +29,7 @@ function setup({ voters = 4, fim, display = "nomes" } = {}) {
   };
   const vs = Array.from({ length: voters }, (_, k) => ({ i: k + 1, s: adm.voterSecret(k + 1), name: "Eleitor " + (k + 1) }));
   for (const v of vs) v.f = N.fingerprint(v.s);
-  return { ns, env, eid, adm, call, vs, create: () => call("criar", { title: "Eleição " + ++n, by: "Ana", display, th: adm.th, races: RACES, fim, voters: vs.map((v) => ({ i: v.i, f: v.f, name: v.name, priv: "x" })) }) };
+  return { ns, env, eid, adm, call, vs, create: () => call("criar", { title: "Eleição " + ++n, by: "Ana", display, th: adm.th, races, fim, voters: vs.map((v) => ({ i: v.i, f: v.f, name: v.name, priv: "x" })) }) };
 }
 const events = async (S) => (await S.call("eventos", null, "GET")).events;
 // A voter's paper: [[race, choices], ...] → submissions with (ballot, r, c, proof)
@@ -163,4 +163,18 @@ test("NG worker: creation rules (races, voters, limit) and the routes", async ()
   assert.equal(r.status, 404);
   const r2 = await worker.fetch(new Request("https://lucentcrypto.org/api/votacao-ng/" + S.eid + "/eventos"), { ...S.env, ELEICAO: undefined });
   assert.equal(r2.status, 503);
+});
+
+test("NG worker: a race without blank votes needs a choice on every ballot paper", async () => {
+  const races = [{ ...RACES[0], blank: false }, RACES[1]];
+  const S = setup({ races });
+  assert.equal((await S.create()).status, 200);
+  assert.equal((await S.call("admin", { t: S.adm.t, acao: "abrir" })).status, 200);
+  const st = N.verifyBoard(await events(S));
+  const [v1, v2, v3] = S.vs;
+  assert.match((await S.call("votar", { s: v1.s, papel: paper(S, st, v1, [["r2", [{ option: "o1" }]]]) })).error, /exige uma escolha/, "skipping r1 refused");
+  assert.match((await S.call("votar", { s: v2.s, papel: paper(S, st, v2, [["r1", []]]) })).error, /regras/, "blank in r1 refused");
+  assert.equal((await S.call("votar", { s: v3.s, papel: paper(S, st, v3, [["r1", [{ option: "o2" }]]]) })).status, 200, "a choice in r1, r2 skipped (blank allowed there)");
+  assert.ok(N.verifyBoard(await events(S)).ok);
+  assert.equal(N.checkRaces([{ ...RACES[0], blank: "no" }]), "voto em branco");
 });

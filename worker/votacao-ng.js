@@ -157,6 +157,7 @@ export class Eleicao {
     const prev = st.papers.get(f);
     if (prev) return json({ error: "Já há uma cédula com o seu link nesta eleição.", at: prev.t }, 409);
     if (!Array.isArray(b.papel) || !b.papel.length || b.papel.length > E.races.length) return err("Cédula inválida.");
+    for (const r of E.races) if (r.blank === false && !b.papel.some((x) => x && x.race === r.race)) return err("A disputa «" + r.q + "» exige uma escolha.");
     const seen = new Set(), codes = [], priv = [];
     for (const x of b.papel) {
       const race = E.races.find((r) => r.race === x?.race);
