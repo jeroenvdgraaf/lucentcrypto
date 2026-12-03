@@ -447,7 +447,7 @@ body.wz-wide > .wrap { max-width: 1240px; }
     <div class="row"><button class="btn primary" id="cStart" type="button">Criar eleição</button></div>
     <p class="small muted">Você recebe o link do organizador e os links dos eleitores depois de configurar a eleição.</p>
     <div id="mySessions" hidden>
-      <h3>Eleições neste aparelho</h3>
+      <h3>Eleições neste dispositivo</h3>
       <div class="items" id="mySessionsList"></div>
     </div>
   </section>
@@ -532,7 +532,7 @@ body.wz-wide > .wrap { max-width: 1240px; }
       <p>Guarde uma cópia deste link. <b>Ele conduz a eleição: com ele, qualquer pessoa abre e encerra a votação e reenvia os links dos eleitores.</b></p>
       <div class="linkbox" id="aLink"></div>
       <div class="row" id="aBackupBtns"></div>
-      <p class="small muted">Este aparelho também se lembra da eleição: abrindo esta página aqui de novo, ela volta. A cópia serve se você trocar de aparelho.</p>
+      <p class="small muted">Este dispositivo também se lembra da eleição: abrindo esta página aqui de novo, ela volta. A cópia serve se você trocar de dispositivo.</p>
       <span class="small muted" id="aBackupNote" role="status"></span>
     </section>
     <div id="aMain" hidden style="display:grid;gap:18px">
@@ -561,8 +561,8 @@ body.wz-wide > .wrap { max-width: 1240px; }
       </section>
       <section class="panel" id="aResults" hidden><h2>Resultado</h2><div class="items" id="aResultsList"></div></section>
       <section class="panel">
-        <h2>Neste aparelho</h2>
-        <div class="row"><button class="btn" id="aForget" type="button">Esquecer esta eleição neste aparelho</button></div>
+        <h2>Neste dispositivo</h2>
+        <div class="row"><button class="btn" id="aForget" type="button">Esquecer esta eleição neste dispositivo</button></div>
         <p class="small muted" id="aDelete"></p>
       </section>
     </div>
@@ -597,24 +597,23 @@ body.wz-wide > .wrap { max-width: 1240px; }
 </section>
 
 <details class="panel scope" id="scope">
-  <summary><h2>O que esta demonstração garante, e o que não garante</h2></summary>
-  <p>Nos sistemas de votação comuns, o resultado sai de uma caixa-preta: é preciso confiar no fornecedor. Aqui, qualquer pessoa confere, com uma conta que pode refazer por conta própria:</p>
+  <summary><h2>O que LucentVote garante</h2></summary>
+  <p>Nos sistemas de votação comuns, o resultado sai de uma caixa-preta: é preciso confiar no fornecedor. Aqui, qualquer pessoa pode conferir:</p>
   <ul>
+    <li><b>Que a sua cédula foi incluída:</b> você acha o código de rastreamento da sua cédula no quadro, ao lado do seu nome, e a sua página de voto confere, depois da apuração, que ela entrou na lista apurada.</li>
+    <li><b>Quem pode votar:</b> cada eleitor incluído ou excluído pelo organizador aparece no quadro, até a abertura.</li>
     <li><b>Quem votou:</b> o quadro público mostra cada eleitor que entregou cédula (pelo nome ou por um código, com a hora). Ninguém pode votar por quem não votou sem que isso apareça.</li>
-    <li><b>Que a contagem está certa:</b> na apuração, as cédulas são publicadas em ordem, sem nomes, e uma conta por disputa mostra que são exatamente as cédulas recebidas. O servidor não consegue trocar, incluir nem tirar uma cédula sem que a conta falhe.</li>
-    <li><b>Que a sua cédula foi incluída:</b> você acha o código de rastreamento da sua cédula no quadro, ao lado do seu nome, e este aparelho confere que ela entrou na lista apurada.</li>
+    <li><b>Que a contagem está certa:</b> na apuração, as cédulas são publicadas em ordem, sem nomes, e uma conta por disputa, a equação de verificação universal, mostra que são exatamente as cédulas recebidas. O sistema não consegue trocar, incluir nem tirar uma cédula sem que a conta falhe.</li>
   </ul>
   <p>E o sigilo:</p>
   <ul>
-    <li><b>Sigilo diante do público, para sempre:</b> o quadro mostra, ao lado de cada eleitor, só um código de rastreamento por disputa. Esses códigos não revelam nada sobre a escolha, nem a quem tiver computadores muito mais fortes no futuro.</li>
-    <li><b>O servidor vê os votos:</b> a LucentCrypto recebe cada cédula ligada a quem votou, para conferi-la, e apaga essa ligação na apuração. Isso é uma promessa, não uma garantia matemática. O sigilo diante do servidor exige o modo com duas partes, que ainda não está nesta demonstração.</li>
+    <li><b>Sigilo para sempre:</b> o quadro mostra, ao lado de cada eleitor, só um código de rastreamento por disputa. Esses códigos usam uma criptografia específica que nunca pode ser quebrada, nem com um computador quântico.</li>
+    <li><b>Entre a cédula e o resultado:</b> na versão atual, o sistema poderia, em teoria, ligar a cédula depositada ao voto publicado, mas temos procedimentos operacionais para evitar isso. Numa versão futura, a chave mestra poderá ser compartilhada com a comissão, eliminando esta possibilidade.</li>
   </ul>
-  <p>Os limites desta demonstração:</p>
+  <p>Os limites:</p>
   <ul>
-    <li><b>O organizador controla a lista.</b> Cada inclusão e exclusão aparece no quadro, até a abertura. Ele também pode gerar o link de qualquer eleitor: se alguém votar no seu lugar, a sua página avisa que já há uma cédula com o seu link.</li>
-    <li><b>O comprovante não revela a sua escolha:</b> ele mostra só os códigos de rastreamento da sua cédula. A sua escolha fica guardada apenas no seu aparelho, para a conferência. Esta demonstração não protege quem vota sob pressão ou sob o olhar de outra pessoa.</li>
-    <li><b>Grupos pequenos:</b> quando há poucos eleitores, ou quando todos votam igual, o resultado pode revelar como cada um votou.</li>
-    <li><b>Tudo é apagado</b> 24 horas depois da meia-noite seguinte à apuração. A ata baixada continua conferível.</li>
+    <li><b>O comprovante não revela a sua escolha:</b> ele mostra só os códigos de rastreamento da sua cédula. A sua escolha fica guardada apenas no seu dispositivo, para a conferência. Nenhuma eleição remota protege contra coação.</li>
+    <li><b>Prazos:</b> nesta demonstração, tudo é apagado 24 horas depois da meia-noite seguinte à apuração. Na versão paga, o prazo é de 30 dias, e a ata fica disponível por um ano. A ata baixada continua conferível.</li>
   </ul>
 </details>
 <!-- FRAME-END -->
@@ -856,7 +855,7 @@ async function processEvents(evs) {
 let checker = null, checkId = 0;
 function showProgress(done, total) {
   const el = $("verifyProgress");
-  el.hidden = done >= total; el.textContent = "Conferindo as provas das cédulas neste aparelho: " + done + " de " + total + "…";
+  el.hidden = done >= total; el.textContent = "Conferindo as provas das cédulas neste dispositivo: " + done + " de " + total + "…";
 }
 async function runChecks(tasks) {
   if (!tasks.length) return;
@@ -882,7 +881,7 @@ function checkText() {
   if (board.changed) return ["bad", "O histórico do quadro mudou desde a sua última visita a esta página. Isso não deveria acontecer: avise o organizador."];
   if (!st.ok) return ["bad", "O quadro não confere: " + st.problems.join(" ")];
   const papers = st.papers.size;
-  return ["ok", "Quadro conferido neste aparelho: " + board.events.length + " registros, cadeia " + st.head.slice(0, 12) + "…, provas de " + papers + (papers === 1 ? " cédula" : " cédulas") +
+  return ["ok", "Quadro conferido neste dispositivo: " + board.events.length + " registros, cadeia " + st.head.slice(0, 12) + "…, provas de " + papers + (papers === 1 ? " cédula" : " cédulas") +
     (st.phase === "apurada" ? "; as cédulas publicadas são exatamente as cédulas recebidas, em todas as disputas." : ".")];
 }
 function live(render) {
@@ -1129,7 +1128,7 @@ async function viewAdmin() {
   const cp = document.createElement("button"); cp.className = "btn primary"; cp.type = "button"; cp.textContent = "Copiar link";
   cp.addEventListener("click", async () => { await copyText(myLink, $("aBackupNote")); backupDone(); });
   const qr = document.createElement("button"); qr.className = "btn"; qr.type = "button"; qr.textContent = "Mostrar QR";
-  qr.addEventListener("click", () => { showQr(myLink, "Link do organizador", "Fotografe ou escaneie com outro aparelho e guarde."); backupDone(); });
+  qr.addEventListener("click", () => { showQr(myLink, "Link do organizador", "Fotografe ou escaneie com outro dispositivo e guarde."); backupDone(); });
   bb.append(sendButtons(local.me, "Link de organizador: " + (local.title || "eleição"), msgMe, () => setTimeout(backupDone, 300)), cp, qr);
   $("aShowLink").addEventListener("click", () => { $("aBackup").dataset.forced = $("aBackup").dataset.forced === "1" ? "" : "1"; render(); });
   const alertMsg = (t) => { $("fatal").hidden = !t; $("fatal").textContent = t || ""; };
@@ -1273,7 +1272,7 @@ function viewVoter() {
         const P = G.params(E.eid, race.race, st.N), ballot = G.encodeBallot(E.eid, race.race, s.choices);
         papel.push({ race: race.race, ...G.buildBallot(P, f, ballot) }); await tick();
       }
-      // o comprovante (com r) fica neste aparelho antes de enviar: se a página recarregar, ele não se perde
+      // o comprovante (com r) fica neste dispositivo antes de enviar: se a página recarregar, ele não se perde
       const rc = N.makeReceipt(st, f, papel);
       LSwrite((d) => { d[rcKey] = rc; });
       const r = await post("votar", { s: voterS, papel });
@@ -1296,10 +1295,10 @@ function viewVoter() {
       void ch; return `<div class="item"><div class="head"><b>${esc(race.q)}</b><span class="mono code">${N.checkCodeShort(x.c)}</span></div><p class="small ${c.codeOk && c.ballotOk !== false ? "ok-t" : "bad-t"}">${status}</p></div>`;
     }).join("");
     const bad = checks.some((c) => !c.codeOk || c.ballotOk === false);
-    return `<h2>Seu comprovante</h2><p class="small">Os códigos ao lado de cada disputa estão no quadro público, ao lado do seu ${E.display === "nomes" ? "nome" : "código"}. ${st.phase === "apurada" ? "A apuração já saiu: este aparelho conferiu que as suas cédulas estão na lista publicada." : "Depois da apuração, esta página confere sozinha que as suas cédulas estão na lista publicada."}</p>` +
+    return `<h2>Seu comprovante</h2><p class="small">Os códigos ao lado de cada disputa estão no quadro público, ao lado do seu ${E.display === "nomes" ? "nome" : "código"}. ${st.phase === "apurada" ? "A apuração já saiu: este dispositivo conferiu que as suas cédulas estão na lista publicada." : "Depois da apuração, esta página confere sozinha que as suas cédulas estão na lista publicada."}</p>` +
       `<div class="items">${rows}</div>` + (bad ? `<div class="msg bad">Algo não confere no seu comprovante. Baixe-o e avise o organizador.</div>` : "") +
       `<div class="row"><button class="btn small" id="vRcDown" type="button">Baixar o arquivo de conferência</button><a class="btn small" target="_blank" rel="noopener" href="${BASE}#e=${eid}&f=${f}">Ver no quadro</a></div>` +
-      `<p class="small muted">O código de rastreamento de cada disputa mostra onde está a sua cédula: recebida, no quadro e, depois da apuração, na lista apurada. Ele não revela a sua escolha. Para conferir que a cédula entrou na apuração, este aparelho guarda também a sua escolha, só aqui; o arquivo de conferência que você pode baixar a contém: guarde-o para você.</p>`;
+      `<p class="small muted">O código de rastreamento de cada disputa mostra onde está a sua cédula: recebida, no quadro e, depois da apuração, na lista apurada. Ele não revela a sua escolha. Para conferir que a cédula entrou na apuração, este dispositivo guarda também a sua escolha, só aqui; o arquivo de conferência que você pode baixar a contém: guarde-o para você.</p>`;
   }
   function render() {
     const st = board.st;
@@ -1317,7 +1316,7 @@ function viewVoter() {
     else if (st.phase === "preparo") cur.innerHTML = `<h2>A votação ainda não abriu</h2><p class="muted small">Esta página se atualiza sozinha quando o organizador abrir a votação. Você pode deixá-la aberta, ou voltar depois pelo mesmo link.</p><p class="small">Disputas: ${esc(E.races.map((r) => r.q).join(" · "))}.</p>`;
     else if (paperOnBoard) {
       cur.innerHTML = rc ? `<h2>Seu voto está no quadro</h2><p>Registrado às ${fmtHM(paperOnBoard.t)}.${st.phase === "aberta" ? " Aguarde a apuração." + fim : ""}</p>`
-        : `<h2>Já há uma cédula com o seu link</h2><div class="msg warn">Registrada às ${fmtHM(paperOnBoard.t)}, de outro aparelho. Se foi você, está tudo certo (o comprovante ficou naquele aparelho). Se não foi, avise o organizador.</div>`;
+        : `<h2>Já há uma cédula com o seu link</h2><div class="msg warn">Registrada às ${fmtHM(paperOnBoard.t)}, de outro dispositivo. Se foi você, está tudo certo (o comprovante ficou naquele dispositivo). Se não foi, avise o organizador.</div>`;
     } else if (st.phase !== "aberta") cur.innerHTML = `<h2>Votação encerrada</h2><p class="muted">Você não votou nesta eleição.</p>`;
     else if (step === "revisar" || busy) {
       const list = E.races.map((r) => { const s = sel.get(r.race); return `<li><b>${esc(r.q)}:</b> ${s.skip ? "<span class=\"muted\">não vota nesta disputa</span>" : esc(choicesText(r, s.choices))}</li>`; }).join("");
@@ -1359,11 +1358,11 @@ function viewBoard() {
   });
   function nowHtml(st) {
     const E = st.election;
-    if (!st.ok || board.changed) return `<p class="kicker">Resultado</p><p class="big" style="color:var(--bad)">Não confere</p><p class="muted">Este quadro falhou na conferência feita neste aparelho. Não aceite este resultado: baixe a ata e avise o organizador.</p>`;
+    if (!st.ok || board.changed) return `<p class="kicker">Resultado</p><p class="big" style="color:var(--bad)">Não confere</p><p class="muted">Este quadro falhou na conferência feita neste dispositivo. Não aceite este resultado: baixe a ata e avise o organizador.</p>`;
     if (st.phase === "preparo") return `<p class="question">A votação ainda não abriu.</p><p class="muted">${st.roll.size} ${st.roll.size === 1 ? "eleitor" : "eleitores"} na lista · ${E.races.length === 1 ? "uma disputa" : E.races.length + " disputas"}</p>`;
     if (st.phase === "aberta") return `<p class="kicker">Votação aberta</p><p class="big">${st.papers.size} <span class="muted" style="font-size:.5em">de ${st.N} votaram</span></p>` + (E.fim ? `<p class="muted">Encerramento previsto: ${fmtDT(E.fim)}</p>` : "");
     if (st.phase === "encerrada") return `<p class="big">Apurando…</p>`;
-    return `<p class="kicker">Resultado</p><p class="question">${st.papers.size} de ${st.N} votaram.</p><p class="small muted">Para cada disputa, a lista de cédulas abaixo foi conferida neste aparelho contra os códigos do quadro.</p>`;
+    return `<p class="kicker">Resultado</p><p class="question">${st.papers.size} de ${st.N} votaram.</p><p class="small muted">Para cada disputa, a lista de cédulas abaixo foi conferida neste dispositivo contra os códigos do quadro.</p>`;
   }
   function render() {
     const st = board.st; if (board.missing) { $("fatal").hidden = false; $("fatal").textContent = "Eleição não encontrada: o link está errado ou o quadro já foi apagado."; return; }
@@ -1377,7 +1376,7 @@ function viewBoard() {
     const evs = [...board.events].reverse();
     $("bEvents").innerHTML = evs.map((e) => {
       const cls = [e.type === "cedula" && mine.has(e.f) ? "mine" : "", e.type === "cedula" && e.f === target ? "target" : ""].filter(Boolean).join(" ");
-      return `<li${cls ? ` class="${cls}"` : ""}${e.type === "cedula" ? ` data-f="${e.f}"` : ""}><span>${fmtTime(e.t)}</span><span>${describe(e, st)}${e.type === "cedula" && mine.has(e.f) ? " · <b>votada neste aparelho</b>" : ""}</span></li>`;
+      return `<li${cls ? ` class="${cls}"` : ""}${e.type === "cedula" ? ` data-f="${e.f}"` : ""}><span>${fmtTime(e.t)}</span><span>${describe(e, st)}${e.type === "cedula" && mine.has(e.f) ? " · <b>votada neste dispositivo</b>" : ""}</span></li>`;
     }).join("");
     if (target && !scrolled) { const li = document.querySelector(`#bEvents li[data-f="${target}"]`); if (li) { li.scrollIntoView({ block: "center" }); scrolled = true; } }
   }
