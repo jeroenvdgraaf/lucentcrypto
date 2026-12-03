@@ -420,7 +420,7 @@ body.wz-wide > .wrap { max-width: 1240px; }
   <div>
     <div class="kicker">Votação segura · versão de avaliação</div>
     <h1>Lucent <span>Eleição</span></h1>
-    <p class="lead" id="lead">Uma eleição pela internet, com até 20 eleitores (para mais, <a href="mailto:info@lucentcrypto.org?subject=Lucent%20Elei%C3%A7%C3%A3o">fale conosco</a>): uma ou mais disputas, uma lista fixa de eleitores, um período de votação. Cada eleitor vota pelo celular com um link pessoal e recebe um comprovante. No quadro público aparecem só códigos de conferência, que não revelam nenhum voto, nem no futuro. Na apuração, as cédulas são publicadas em ordem, sem nomes, e qualquer pessoa confere com uma conta que elas são exatamente as cédulas recebidas.</p>
+    <p class="lead" id="lead">Uma eleição pela internet, com até 20 eleitores (para mais, <a href="mailto:info@lucentcrypto.org?subject=Lucent%20Elei%C3%A7%C3%A3o">fale conosco</a>): uma ou mais disputas, uma lista fixa de eleitores, um período de votação. Cada eleitor vota pelo celular com um link pessoal e recebe um comprovante. No quadro público aparecem só códigos de rastreamento, que não revelam nenhum voto, nem no futuro. Na apuração, as cédulas são publicadas em ordem, sem nomes, e qualquer pessoa confere com uma conta que elas são exatamente as cédulas recebidas.</p>
   </div>
 </header>
 
@@ -602,17 +602,17 @@ body.wz-wide > .wrap { max-width: 1240px; }
   <ul>
     <li><b>Quem votou:</b> o quadro público mostra cada eleitor que entregou cédula (pelo nome ou por um código, com a hora). Ninguém pode votar por quem não votou sem que isso apareça.</li>
     <li><b>Que a contagem está certa:</b> na apuração, as cédulas são publicadas em ordem, sem nomes, e uma conta por disputa mostra que são exatamente as cédulas recebidas. O servidor não consegue trocar, incluir nem tirar uma cédula sem que a conta falhe.</li>
-    <li><b>Que a sua cédula foi incluída:</b> você acha o código de conferência da sua cédula no quadro, ao lado do seu nome, e este aparelho confere que ela entrou na lista apurada.</li>
+    <li><b>Que a sua cédula foi incluída:</b> você acha o código de rastreamento da sua cédula no quadro, ao lado do seu nome, e este aparelho confere que ela entrou na lista apurada.</li>
   </ul>
   <p>E o sigilo:</p>
   <ul>
-    <li><b>Sigilo diante do público, para sempre:</b> o quadro mostra, ao lado de cada eleitor, só um código de conferência por disputa. Esses códigos não revelam nada sobre a escolha, nem a quem tiver computadores muito mais fortes no futuro.</li>
+    <li><b>Sigilo diante do público, para sempre:</b> o quadro mostra, ao lado de cada eleitor, só um código de rastreamento por disputa. Esses códigos não revelam nada sobre a escolha, nem a quem tiver computadores muito mais fortes no futuro.</li>
     <li><b>O servidor vê os votos:</b> a LucentCrypto recebe cada cédula ligada a quem votou, para conferi-la, e apaga essa ligação na apuração. Isso é uma promessa, não uma garantia matemática. O sigilo diante do servidor exige o modo com duas partes, que ainda não está nesta demonstração.</li>
   </ul>
   <p>Os limites desta demonstração:</p>
   <ul>
     <li><b>O organizador controla a lista.</b> Cada inclusão e exclusão aparece no quadro, até a abertura. Ele também pode gerar o link de qualquer eleitor: se alguém votar no seu lugar, a sua página avisa que já há uma cédula com o seu link.</li>
-    <li><b>O comprovante não revela a sua escolha:</b> ele mostra só os códigos de conferência da sua cédula. A sua escolha fica guardada apenas no seu aparelho, para a conferência. Esta demonstração não protege quem vota sob pressão ou sob o olhar de outra pessoa.</li>
+    <li><b>O comprovante não revela a sua escolha:</b> ele mostra só os códigos de rastreamento da sua cédula. A sua escolha fica guardada apenas no seu aparelho, para a conferência. Esta demonstração não protege quem vota sob pressão ou sob o olhar de outra pessoa.</li>
     <li><b>Grupos pequenos:</b> quando há poucos eleitores, ou quando todos votam igual, o resultado pode revelar como cada um votou.</li>
     <li><b>Tudo é apagado</b> 24 horas depois da meia-noite seguinte à apuração. A ata baixada continua conferível.</li>
   </ul>
@@ -625,7 +625,7 @@ body.wz-wide > .wrap { max-width: 1240px; }
 <!-- /FRAME-END -->
 
 <footer>
-  <p>Formato LucentVote/NG/1 · ristretto255; códigos de conferência de Newton–Girard, com prova de boa formação; apuração por somas de potências. Especificação: <a href="https://github.com/jeroenvdgraaf/lucentcrypto/blob/main/spec/VOTACAO-NG.md" target="_blank" rel="noopener">spec/VOTACAO-NG.md</a>. Bibliotecas: noble-curves e noble-hashes, de Paul Miller; qrcode-generator, de Kazuhiko Arase (licença MIT).</p>
+  <p>Formato LucentVote/NG/1 · ristretto255; códigos de rastreamento de Newton–Girard, com prova de boa formação; apuração por somas de potências. Especificação: <a href="https://github.com/jeroenvdgraaf/lucentcrypto/blob/main/spec/VOTACAO-NG.md" target="_blank" rel="noopener">spec/VOTACAO-NG.md</a>. Bibliotecas: noble-curves e noble-hashes, de Paul Miller; qrcode-generator, de Kazuhiko Arase (licença MIT).</p>
   <p><a href="/">LucentCrypto</a></p>
 </footer>
 </div>
@@ -777,7 +777,7 @@ async function sealPriv(key, obj) { const iv = N.randBytes(12), ct = new Uint8Ar
 async function openPriv(key, s) { try { const b = unb64u(s); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.subarray(0, 12) }, key, b.subarray(12)))); } catch { return null; } }
 
 // ---- textos
-const SECRECY = "Sigilo: no quadro público, só códigos de conferência, que não revelam nenhum voto, nem no futuro. O servidor da LucentCrypto vê cada cédula ao recebê-la e apaga a ligação com o eleitor na apuração.";
+const SECRECY = "Sigilo: no quadro público, só códigos de rastreamento, que não revelam nenhum voto, nem no futuro. O servidor da LucentCrypto vê cada cédula ao recebê-la e apaga a ligação com o eleitor na apuração.";
 const deleteText = (t) => "O quadro será apagado em " + fmtDT(t) + ".";
 const PHASE = { preparo: "em preparação", aberta: "votação aberta", encerrada: "apurando", apurada: "apurada" };
 const kindText = (r) => (r.kind === "ordenada" ? "ordene as opções que quiser, da preferida para a menos preferida" : "escolha uma opção") + (r.writeIn ? "; pode escrever outro nome" : "");
@@ -1299,7 +1299,7 @@ function viewVoter() {
     return `<h2>Seu comprovante</h2><p class="small">Os códigos ao lado de cada disputa estão no quadro público, ao lado do seu ${E.display === "nomes" ? "nome" : "código"}. ${st.phase === "apurada" ? "A apuração já saiu: este aparelho conferiu que as suas cédulas estão na lista publicada." : "Depois da apuração, esta página confere sozinha que as suas cédulas estão na lista publicada."}</p>` +
       `<div class="items">${rows}</div>` + (bad ? `<div class="msg bad">Algo não confere no seu comprovante. Baixe-o e avise o organizador.</div>` : "") +
       `<div class="row"><button class="btn small" id="vRcDown" type="button">Baixar o arquivo de conferência</button><a class="btn small" target="_blank" rel="noopener" href="${BASE}#e=${eid}&f=${f}">Ver no quadro</a></div>` +
-      `<p class="small muted">O comprovante mostra que a sua cédula foi recebida, pelo código de conferência de cada disputa; ele não revela a sua escolha. Para conferir que a cédula entrou na apuração, este aparelho guarda também a sua escolha, só aqui; o arquivo de conferência que você pode baixar a contém: guarde-o para você.</p>`;
+      `<p class="small muted">O código de rastreamento de cada disputa mostra onde está a sua cédula: recebida, no quadro e, depois da apuração, na lista apurada. Ele não revela a sua escolha. Para conferir que a cédula entrou na apuração, este aparelho guarda também a sua escolha, só aqui; o arquivo de conferência que você pode baixar a contém: guarde-o para você.</p>`;
   }
   function render() {
     const st = board.st;

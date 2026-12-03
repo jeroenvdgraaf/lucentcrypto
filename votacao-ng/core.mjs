@@ -186,7 +186,7 @@ function apply(st, ev, cache) {
       for (const x of ev.codes) {
         if (!x || !st.codes.has(x.race) || seen.has(x.race)) throw new Error("disputa inexistente ou repetida");
         seen.add(x.race);
-        if (typeof x.c !== "string" || st.cset.get(x.race).has(x.c)) throw new Error("código de conferência repetido");
+        if (typeof x.c !== "string" || st.cset.get(x.race).has(x.c)) throw new Error("código de rastreamento repetido");
       }
       const key = paperKey(ev), ok = cache.get(key) ?? checkPaper(E.eid, st.N, ev.f, ev.codes);
       cache.set(key, ok);
