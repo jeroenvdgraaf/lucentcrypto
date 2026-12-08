@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Jeroen van de Graaf
-// Timings for LucentVote/NG/1 in Node (not part of the test suite).
+// Timings for LucentVote/NG/2 (P-384) in Node (not part of the test suite).
 // Usage: node tests/tools/bench_ng.mjs [--full 100,300] [--sizes 20,100,300,500] [--out dir]
 //   per race: generator setup, build one ballot, server check of one ballot, proof size
 //   ballot paper with 3 races at N = 100
@@ -46,7 +46,7 @@ if (!isMainThread) {
     Ps.forEach((P, i) => G.buildBallot(P, "warm", ballots[i]));
     let t = performance.now(); const subs = Ps.map((P, i) => G.buildBallot(P, "eleitor-1", ballots[i])); const tb = ms(t);
     t = performance.now(); Ps.forEach((P, i) => { if (!G.verifyBallot(P, "eleitor-1", subs[i])) throw new Error("verify"); }); const tv = ms(t);
-    console.log(`\nBallot paper with 3 races at N=100: build ${tb.toFixed(0)} ms; server check ${tv.toFixed(0)} ms; ${3 * 192 * N} B of proofs; submission JSON ${JSON.stringify(subs).length} chars`);
+    console.log(`\nBallot paper with 3 races at N=100: build ${tb.toFixed(0)} ms; server check ${tv.toFixed(0)} ms; ${3 * G.proofLength(N)} B of proofs; submission JSON ${JSON.stringify(subs).length} chars`);
   }
   for (const N of full) {
     const el = "bench-full-" + N, race = "presidente", nw = Math.min(availableParallelism(), 16);
@@ -62,8 +62,9 @@ if (!isMainThread) {
     t = performance.now(); const v = G.verifyElection(tr); const tAll = ms(t);
     if (!v.ok) throw new Error(v.problems.join("; "));
     t = performance.now(); for (const c of pub.codes) if (!G.verifyProof(P, c.voter, c.c, c.proof)) throw new Error("proof"); const tOne = ms(t);
-    t = performance.now(); const sum = pub.codes.reduce((s, x) => s.add(G.pOf(x.c)), G.pOf("00".repeat(32)));
-    const rhs = (await import("../../votacao/vendor/noble.mjs")).RistrettoPoint.msm([P.alpha, ...P.beta], [G.sOf(pub.tally.r_plus), ...G.powerSums(N, pub.tally.ballots.map((b) => G.ballotHash(el, race, b)))]);
+    t = performance.now(); const sum = pub.codes.map((x) => G.pOf(x.c)).reduce((s, p) => s.add(p));
+    const { p384, pippenger } = await import("../../votacao/vendor/p384.mjs");
+    const rhs = pippenger(p384.Point, [P.alpha, ...P.beta], [G.sOf(pub.tally.r_plus), ...G.powerSums(N, pub.tally.ballots.map((b) => G.ballotHash(el, race, b)))]);
     if (!sum.equals(rhs)) throw new Error("eq"); const tEq = ms(t);
     const size = JSON.stringify(tr).length;
     console.log(`\nFull election, one race, N=${N}, all voting (built in ${(tBuild / 1000).toFixed(1)} s on ${nw} threads):`);

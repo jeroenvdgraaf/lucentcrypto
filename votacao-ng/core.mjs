@@ -30,11 +30,12 @@ export function deriveAdmin(mHex) {
     voterSecret: (i) => hex(hmac(sha256, m, lab("eleitor/" + i)).subarray(0, 16)),
   };
 }
-// Voter id on the board: f = first 16 bytes of SHA-256("LucentVote/NG/1/eleitor" ‖ s), hex.
+// Voter id on the board: f = first 16 bytes of SHA-256(VERSION + "/eleitor" ‖ s), hex.
 export const fingerprint = (sHex) => hex(sha256(new Uint8Array([...lab("eleitor"), ...unhex(sHex)]))).slice(0, 32);
 export const voterCode = (f) => code40(unhex(f));
-// Short code of a check code, for people: the first 40 bits of its encoding.
-export const checkCodeShort = (cHex) => code40(unhex(cHex));
+// Short code of a check code, for people: the first 40 bits of its x coordinate
+// (the encoding minus its 02/03 prefix byte, which would make every code start with "0").
+export const checkCodeShort = (cHex) => code40(unhex(cHex).subarray(1));
 
 // ---- races (fixed at creation)
 // { race: "r1", q: "Presidente", kind: "simples" | "ordenada", options: [{ id: "o1", label: "Ana" }, ...], writeIn: bool, blank?: bool }

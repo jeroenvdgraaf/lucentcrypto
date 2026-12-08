@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (C) 2026 Jeroen van de Graaf
-"""Independent verifier for LucentVote/NG/1 election transcripts (spec/VOTACAO-NG.md).
+"""Independent verifier for LucentVote/NG/2 election transcripts (spec/VOTACAO-NG.md).
 
-Standard library only. ristretto255 (RFC 9496) is implemented here from the RFC, not shared with
-the JavaScript code, so that the two implementations check each other.
+Standard library only. P-384 and RFC 9380 hash-to-curve are implemented here from the standards, not
+shared with the JavaScript code, so that the two implementations check each other.
 
 Usage: python3 tools/ng_verify.py transcript.json [--receipt comprovante.json]
   transcript.json: the public transcript, or the "ata" downloaded from the board page (which contains it).
@@ -17,162 +17,155 @@ import re
 import secrets
 import sys
 
-VERSION = "LucentVote/NG/1"
+VERSION = "LucentVote/NG/2"
+PB, SB = 49, 48   # compressed point, scalar
 MAX_N, MAX_CHOICES, MAX_WRITE_IN, MAX_VOTER_ID = 100000, 64, 256, 128
 ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 CONTROL = re.compile("[\u0000-\u001f\u007f-\u009f]")
 
-# ---------------------------------------------------------------- field and curve (RFC 9496 §4)
-p = 2**255 - 19
-q = 2**252 + 27742317777372353535851937790883648493
-D = (-121665 * pow(121666, -1, p)) % p
-D2 = (2 * D) % p
+# ---------------------------------------------------------------- field and curve (P-384, SEC 2 / FIPS 186-5)
+p = 2**384 - 2**128 - 2**96 + 2**32 - 1
+q = 0xffffffffffffffffffffffffffffffffffffffffffffffffc7634d81f4372ddf581a0db248b0a77aecec196accc52973
+A_ = p - 3
+B_ = 0xb3312fa7e23ee7e4988e056be3f82d19181d9c6efe8141120314088f5013875ac656398d8a2ed19d2a85c8edd3ec2aef
+GX = 0xaa87ca22be8b05378eb1c71ef320ad746e1d3b628ba79b9859f741e082542a385502f25dbf55296c3a545e3872760ab7
+GY = 0x3617de4a96262c6f5d9e98bf9292dc29f8f41dbd289a147ce9da3113b5f0b8c00a60b1ce1d7e819d7a431d7c90ea0e5f
+assert (GY * GY - GX ** 3 - A_ * GX - B_) % p == 0
+assert p % 4 == 3
 
-
-def is_neg(x):
-    return x % p & 1
-
-
-def ct_abs(x):
-    x %= p
-    return (p - x) % p if x & 1 else x
-
-
-SQRT_M1 = pow(2, (p - 1) // 4, p)
-assert SQRT_M1 * SQRT_M1 % p == p - 1
-
-
-def sqrt_ratio_m1(u, v):
-    u %= p
-    v %= p
-    v3 = v * v % p * v % p
-    v7 = v3 * v3 % p * v % p
-    r = u * v3 % p * pow(u * v7 % p, (p - 5) // 8, p) % p
-    check = v * r % p * r % p
-    correct = check == u
-    flipped = check == (-u) % p
-    flipped_i = check == (-u * SQRT_M1) % p
-    if flipped or flipped_i:
-        r = r * SQRT_M1 % p
-    return (correct or flipped), ct_abs(r)
-
-
-# Constants exactly as listed in RFC 9496 §4.1 (a = -1); the asserts check their definitions.
-SQRT_AD_MINUS_ONE = 25063068953384623474111414158702152701244531502492656460079210482610430750235
-INVSQRT_A_MINUS_D = 54469307008909316920995813868745141605393597292927456921205312896311721017578
-ONE_MINUS_D_SQ = 1159843021668779879193775521855586647937357759715417654439879720876111806838
-D_MINUS_ONE_SQ = 40440834346308536858101042469323190826248399146238708352240133220865137265952
-assert SQRT_M1 == 19681161376707505956807079304988542015446066515923890162744021073123829784752
-assert SQRT_AD_MINUS_ONE ** 2 % p == (-D - 1) % p
-assert INVSQRT_A_MINUS_D ** 2 * (-1 - D) % p == 1
-assert ONE_MINUS_D_SQ == (1 - D * D) % p and D_MINUS_ONE_SQ == (D - 1) ** 2 % p
-
-# Points in extended coordinates (X, Y, Z, T), x = X/Z, y = Y/Z, xy = T/Z.
-IDENTITY = (0, 1, 1, 0)
-
-
-def add(P, Q):
-    X1, Y1, Z1, T1 = P
-    X2, Y2, Z2, T2 = Q
-    A = (Y1 - X1) * (Y2 - X2) % p
-    B = (Y1 + X1) * (Y2 + X2) % p
-    C = T1 * D2 % p * T2 % p
-    Dd = 2 * Z1 * Z2 % p
-    E, F, G, H = B - A, Dd - C, Dd + C, B + A
-    return (E * F % p, G * H % p, F * G % p, E * H % p)
+# Points in Jacobian coordinates (X, Y, Z): x = X/Z^2, y = Y/Z^3; Z = 0 is the identity.
+IDENTITY = (1, 1, 0)
 
 
 def double(P):
-    X1, Y1, Z1, _ = P
-    A = X1 * X1 % p
-    B = Y1 * Y1 % p
-    C = 2 * Z1 * Z1 % p
-    H = A + B
-    E = (H - (X1 + Y1) * (X1 + Y1)) % p
-    G = A - B
-    F = C + G
-    return (E * F % p, G * H % p, F * G % p, E * H % p)
+    X1, Y1, Z1 = P
+    if Z1 == 0 or Y1 == 0:
+        return IDENTITY
+    delta = Z1 * Z1 % p          # dbl-2001-b, a = -3
+    gamma = Y1 * Y1 % p
+    beta = X1 * gamma % p
+    alpha = 3 * (X1 - delta) * (X1 + delta) % p
+    X3 = (alpha * alpha - 8 * beta) % p
+    Z3 = ((Y1 + Z1) ** 2 - gamma - delta) % p
+    Y3 = (alpha * (4 * beta - X3) - 8 * gamma * gamma) % p
+    return (X3, Y3, Z3)
+
+
+def add(P, Q):
+    X1, Y1, Z1 = P
+    X2, Y2, Z2 = Q
+    if Z1 == 0:
+        return Q
+    if Z2 == 0:
+        return P
+    Z1Z1, Z2Z2 = Z1 * Z1 % p, Z2 * Z2 % p
+    U1, U2 = X1 * Z2Z2 % p, X2 * Z1Z1 % p
+    S1, S2 = Y1 * Z2 % p * Z2Z2 % p, Y2 * Z1 % p * Z1Z1 % p
+    if U1 == U2:
+        return double(P) if S1 == S2 else IDENTITY
+    H, R = (U2 - U1) % p, (S2 - S1) % p
+    HH = H * H % p
+    HHH = H * HH % p
+    V = U1 * HH % p
+    X3 = (R * R - HHH - 2 * V) % p
+    Y3 = (R * (V - X3) - S1 * HHH) % p
+    Z3 = H * Z1 % p * Z2 % p
+    return (X3, Y3, Z3)
 
 
 def neg(P):
-    X, Y, Z, T = P
-    return ((-X) % p, Y, Z, (-T) % p)
+    X, Y, Z = P
+    return (X, (-Y) % p, Z)
+
+
+def affine(P):
+    X, Y, Z = P
+    if Z == 0:
+        raise ValueError("identity")
+    zi = pow(Z, -1, p)
+    zi2 = zi * zi % p
+    return X * zi2 % p, Y * zi2 % p * zi % p
 
 
 def equal(P, Q):
-    X1, Y1, _, _ = P
-    X2, Y2, _, _ = Q
-    return (X1 * Y2 - Y1 * X2) % p == 0 or (Y1 * Y2 - X1 * X2) % p == 0
+    if P[2] == 0 or Q[2] == 0:
+        return P[2] == 0 and Q[2] == 0
+    X1, Y1, Z1 = P
+    X2, Y2, Z2 = Q
+    Z1Z1, Z2Z2 = Z1 * Z1 % p, Z2 * Z2 % p
+    return X1 * Z2Z2 % p == X2 * Z1Z1 % p and Y1 * Z2 * Z2Z2 % p == Y2 * Z1 * Z1Z1 % p
+
+
+def sqrt(a):
+    """Square root mod p (p = 3 mod 4); None if a is not a square."""
+    r = pow(a, (p + 1) // 4, p)
+    return r if r * r % p == a % p else None
 
 
 def decode(b):
-    """RFC 9496 §4.3.1. Raises ValueError for anything that is not a canonical encoding."""
-    if len(b) != 32:
-        raise ValueError("point length")
-    s = int.from_bytes(b, "little")
-    if s >= p or s & 1:
+    """Compressed SEC1 (0x02/0x03 || x, 49 bytes). Raises ValueError for anything else, including the identity."""
+    if len(b) != 49 or b[0] not in (2, 3):
+        raise ValueError("point encoding")
+    x = int.from_bytes(b[1:], "big")
+    if x >= p:
         raise ValueError("non-canonical point")
-    ss = s * s % p
-    u1 = (1 - ss) % p
-    u2 = (1 + ss) % p
-    u2_sqr = u2 * u2 % p
-    v = (-(D * u1 % p * u1) - u2_sqr) % p
-    was_square, invsqrt = sqrt_ratio_m1(1, v * u2_sqr)
-    den_x = invsqrt * u2 % p
-    den_y = invsqrt * den_x % p * v % p
-    x = ct_abs(2 * s * den_x)
-    y = u1 * den_y % p
-    t = x * y % p
-    if not was_square or is_neg(t) or y == 0:
+    y = sqrt((x ** 3 + A_ * x + B_) % p)
+    if y is None:
         raise ValueError("invalid point")
-    return (x, y, 1, t)
+    if y & 1 != b[0] & 1:
+        y = p - y
+    return (x, y, 1)
 
 
 def encode(P):
-    """RFC 9496 §4.3.2."""
-    x0, y0, z0, t0 = P
-    u1 = (z0 + y0) * (z0 - y0) % p
-    u2 = x0 * y0 % p
-    _, invsqrt = sqrt_ratio_m1(1, u1 * u2 % p * u2)
-    den1 = invsqrt * u1 % p
-    den2 = invsqrt * u2 % p
-    z_inv = den1 * den2 % p * t0 % p
-    ix0 = x0 * SQRT_M1 % p
-    iy0 = y0 * SQRT_M1 % p
-    enchanted = den1 * INVSQRT_A_MINUS_D % p
-    rotate = is_neg(t0 * z_inv)
-    x, y, den_inv = (iy0, ix0, enchanted) if rotate else (x0, y0, den2)
-    if is_neg(x * z_inv):
-        y = (-y) % p
-    s = ct_abs(den_inv * (z0 - y))
-    return s.to_bytes(32, "little")
+    x, y = affine(P)
+    return bytes([2 | (y & 1)]) + x.to_bytes(48, "big")
 
 
-def _map(t):
-    """RFC 9496 §4.3.4, MAP."""
-    r = SQRT_M1 * t % p * t % p
-    u = (r + 1) * ONE_MINUS_D_SQ % p
-    v = (-1 - r * D) * (r + D) % p
-    was_square, s = sqrt_ratio_m1(u, v)
-    s_prime = (-ct_abs(s * t)) % p
-    if not was_square:
-        s = s_prime
-    c = (p - 1) if was_square else r
-    n = (c * (r - 1) % p * D_MINUS_ONE_SQ - v) % p
-    w0 = 2 * s * v % p
-    w1 = n * SQRT_AD_MINUS_ONE % p
-    w2 = (1 - s * s) % p
-    w3 = (1 + s * s) % p
-    return (w0 * w3 % p, w2 * w1 % p, w1 * w3 % p, w0 * w2 % p)
+# RFC 9380: P384_XMD:SHA-384_SSWU_RO_ (expand_message_xmd with SHA-384, L = 72, simplified SWU with Z = -12, h = 1).
+def expand_message_xmd(msg, dst, n):
+    if len(dst) > 255:
+        raise ValueError("DST too long")
+    b_in, r_in = 48, 128
+    ell = -(-n // b_in)
+    if ell > 255:
+        raise ValueError("too long")
+    dst_prime = dst + bytes([len(dst)])
+    b0 = hashlib.sha384(bytes(r_in) + msg + n.to_bytes(2, "big") + b"\x00" + dst_prime).digest()
+    bs = [hashlib.sha384(b0 + b"\x01" + dst_prime).digest()]
+    for i in range(2, ell + 1):
+        bs.append(hashlib.sha384(bytes(x ^ y for x, y in zip(b0, bs[-1])) + bytes([i]) + dst_prime).digest())
+    return b"".join(bs)[:n]
 
 
-def from_uniform_bytes(b):
-    """RFC 9496 §4.3.4: 64 uniform bytes to a group element."""
-    assert len(b) == 64
-    mask = (1 << 255) - 1
-    t1 = (int.from_bytes(b[:32], "little") & mask) % p
-    t2 = (int.from_bytes(b[32:], "little") & mask) % p
-    return add(_map(t1), _map(t2))
+def _sswu(u):
+    Z = p - 12
+    tv1 = (Z * Z % p * pow(u, 4, p) + Z * u * u) % p
+    tv1 = pow(tv1, -1, p) if tv1 else 0
+    if tv1 == 0:
+        x1 = B_ * pow(Z * A_ % p, -1, p) % p
+    else:
+        x1 = (-B_) * pow(A_, -1, p) % p * (1 + tv1) % p
+    y = sqrt((x1 ** 3 + A_ * x1 + B_) % p)
+    x = x1
+    if y is None:
+        x = Z * u * u % p * x1 % p
+        y = sqrt((x ** 3 + A_ * x + B_) % p)
+        assert y is not None
+    if (u & 1) != (y & 1):
+        y = p - y
+    return (x, y, 1)
+
+
+def hash_to_curve(msg, dst):
+    b = expand_message_xmd(msg, dst, 2 * 72)
+    u0, u1 = int.from_bytes(b[:72], "big") % p, int.from_bytes(b[72:], "big") % p
+    return add(_sswu(u0), _sswu(u1))
+
+
+_rfc = affine(hash_to_curve(b"abc", b"QUUX-V01-CS02-with-P384_XMD:SHA-384_SSWU_RO_"))   # RFC 9380 J.3.1
+assert _rfc[0] == int("e02fc1a5f44a7519419dd314e29863f30df55a514da2d655775a81d413003c4d"
+                      "4e7fd59af0826dfaad4200ac6f60abe1", 16), "RFC 9380 hash_to_curve vector"
 
 
 def mul(P, k):
@@ -192,7 +185,7 @@ def msm(points, scalars):
         return IDENTITY
     n = len(pairs)
     c = 1 if n < 4 else 3 if n < 32 else 5 if n < 512 else 7
-    windows = (253 + c - 1) // c
+    windows = (384 + c - 1) // c
     acc = IDENTITY
     for w in reversed(range(windows)):
         for _ in range(c):
@@ -222,22 +215,22 @@ def lp(x):
 
 
 def scalar_from_bytes(b):
-    if len(b) != 32:
+    if len(b) != 48:
         raise ValueError("scalar length")
-    k = int.from_bytes(b, "little")
+    k = int.from_bytes(b, "big")
     if k >= q:
         raise ValueError("non-canonical scalar")
     return k
 
 
 def scalar_from_hex(h):
-    if not isinstance(h, str) or not re.fullmatch(r"[0-9a-f]{64}", h):
+    if not isinstance(h, str) or not re.fullmatch(r"[0-9a-f]{96}", h):
         raise ValueError("scalar")
     return scalar_from_bytes(bytes.fromhex(h))
 
 
 def point_from_hex(h):
-    if not isinstance(h, str) or not re.fullmatch(r"[0-9a-f]{64}", h):
+    if not isinstance(h, str) or not re.fullmatch(r"0[23][0-9a-f]{96}", h):
         raise ValueError("point")
     return decode(bytes.fromhex(h))
 
@@ -273,7 +266,7 @@ def check_voter_id(s):
 
 # ---------------------------------------------------------------- parameters, ballots
 def generator(election, race, label):
-    P = from_uniform_bytes(hashlib.sha512(lp(VERSION + "/generator") + lp(election) + lp(race) + lp(label)).digest())
+    P = hash_to_curve(lp(election) + lp(race) + lp(label), (VERSION + "/generator-P384_XMD:SHA-384_SSWU_RO_").encode())
     if equal(P, IDENTITY):
         raise ValueError("identity generator")
     return P
@@ -343,8 +336,8 @@ def encode_ballot(election, race, choices):
 
 
 def ballot_hash(election, race, ballot):
-    d = hashlib.sha256(lp(VERSION + "/ballot") + lp(election) + lp(race) + lp(ballot)).digest()
-    return int.from_bytes(d, "little") % q
+    d = hashlib.sha384(lp(VERSION + "/ballot") + lp(election) + lp(race) + lp(ballot)).digest()
+    return int.from_bytes(d, "big") % q
 
 
 def check_code(P, m, r):
@@ -359,11 +352,11 @@ def challenge(P, voter, c, C, A, B, Dp):
         h.update(part)
     for X in C + A + B + [Dp]:
         h.update(X)
-    return int.from_bytes(h.digest(), "little") % q
+    return int.from_bytes(h.digest(), "big") % q
 
 
 def proof_length(N):
-    return 192 * N
+    return 3 * N * (PB + SB)
 
 
 def add_terms(acc, P, voter, c_hex, proof_b64):
@@ -372,11 +365,12 @@ def add_terms(acc, P, voter, c_hex, proof_b64):
     raw = unb64u(proof_b64)
     if len(raw) != proof_length(N):
         raise ValueError("proof length")
-    enc = [raw[32 * i:32 * i + 32] for i in range(6 * N)]
+    enc = [raw[PB * i:PB * i + PB] for i in range(3 * N)]
     Cb, Ab, Bb, Db = enc[:N], enc[N:2 * N], enc[2 * N:3 * N - 1], enc[3 * N - 1]
-    z = [scalar_from_bytes(x) for x in enc[3 * N:]]
+    o = 3 * N * PB
+    z = [scalar_from_bytes(raw[o + SB * i:o + SB * i + SB]) for i in range(3 * N)]
     C, A, B, Dp = [decode(x) for x in Cb], [decode(x) for x in Ab], [decode(x) for x in Bb], decode(Db)
-    c_bytes = bytes.fromhex(c_hex) if isinstance(c_hex, str) and re.fullmatch(r"[0-9a-f]{64}", c_hex) else None
+    c_bytes = bytes.fromhex(c_hex) if isinstance(c_hex, str) and re.fullmatch(r"0[23][0-9a-f]{96}", c_hex) else None
     if c_bytes is None:
         raise ValueError("check code")
     c = decode(c_bytes)
@@ -535,7 +529,7 @@ def verify_election(tr):
 def test_rng(seed):
     k = 0
     while True:
-        yield int.from_bytes(hashlib.sha512(lp(VERSION + "/test-rng") + lp(seed) + u32(k)).digest(), "little") % q
+        yield int.from_bytes(hashlib.sha512(lp(VERSION + "/test-rng") + lp(seed) + u32(k)).digest(), "big") % q
         k += 1
 
 
@@ -564,8 +558,8 @@ def build_ballot(P, voter, ballot, rng):
     z += [(ks[j] + e * s[j]) % q for j in range(1, N + 1)]
     z += [(kt[j] + e * t[j]) % q for j in range(2, N + 1)]
     import base64
-    raw = b"".join(Cb + Ab + Bb + [Db] + [k.to_bytes(32, "little") for k in z])
-    return {"ballot": ballot, "r": r.to_bytes(32, "little").hex(), "c": cb.hex(),
+    raw = b"".join(Cb + Ab + Bb + [Db] + [k.to_bytes(SB, "big") for k in z])
+    return {"ballot": ballot, "r": r.to_bytes(SB, "big").hex(), "c": cb.hex(),
             "proof": base64.urlsafe_b64encode(raw).decode().rstrip("=")}
 
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Jeroen van de Graaf
-// LucentVote/NG/1 (votacao-ng/ng.mjs, spec/VOTACAO-NG.md): Newton–Girard check codes, basic mode.
+// LucentVote/NG/2 (votacao-ng/ng.mjs, spec/VOTACAO-NG.md): Newton–Girard check codes, basic mode.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -33,7 +33,7 @@ test("roundtrip with every eligible voter voting: N = 1, 2, 5, 20", () => {
 });
 test("roundtrip at N = 100 (a few voters; full turnout is in tests/tools/bench_ng.mjs)", () => {
   const { pub } = election(100, [[opt("a")], null, [opt("b")], [opt("a")]]);
-  assert.equal(G.unb64u(pub.codes[0].proof).length, 192 * 100);
+  assert.equal(G.unb64u(pub.codes[0].proof).length, G.proofLength(100)); assert.equal(G.proofLength(100), 3 * 100 * (49 + 48));
   const v = G.verifyElection(transcript(100, [pub]));
   assert.ok(v.ok, v.problems.join("; "));
 });
@@ -52,16 +52,16 @@ test("several races: a voter may skip a race; each race verifies on its own", ()
 });
 test("ballot encoding: canonical, versioned, ranked lists, write-ins, blank; NFC on build", () => {
   const s = G.encodeBallot(E, "r1", [opt("b"), { write_in: " José " }, opt("a")]);
-  assert.equal(s, '{"choices":[{"option":"b"},{"write_in":"José"},{"option":"a"}],"election":"eleicao-teste","race":"r1","version":"LucentVote/NG/1"}');
+  assert.equal(s, '{"choices":[{"option":"b"},{"write_in":"José"},{"option":"a"}],"election":"eleicao-teste","race":"r1","version":"LucentVote/NG/2"}');
   assert.deepEqual(G.parseBallot(E, "r1", s).choices.length, 3);
-  assert.equal(G.encodeBallot(E, "r1", []), '{"choices":[],"election":"eleicao-teste","race":"r1","version":"LucentVote/NG/1"}');
+  assert.equal(G.encodeBallot(E, "r1", []), '{"choices":[],"election":"eleicao-teste","race":"r1","version":"LucentVote/NG/2"}');
   assert.throws(() => G.encodeBallot(E, "r1", [opt("a"), opt("a")]), /repeated/);
   assert.throws(() => G.encodeBallot(E, "r1", [opt("a b")]));
   assert.throws(() => G.encodeBallot(E, "r1", [{ write_in: "a\nb" }]));
   assert.throws(() => G.parseBallot(E, "r2", s), /another/);
   assert.throws(() => G.parseBallot("outra", "r1", s), /another/);
   assert.throws(() => G.parseBallot(E, "r1", s.replace(":", ": ")), /canonical/);
-  assert.throws(() => G.parseBallot(E, "r1", s.replace("LucentVote/NG/1", "LucentVote/NG/2")), /another/);
+  assert.throws(() => G.parseBallot(E, "r1", s.replace("LucentVote/NG/2", "LucentVote/NG/3")), /another/);
 });
 test("server rejects a tampered ballot, a tampered r, a tampered proof, and a copy by another voter", () => {
   const P = G.params(E, "presidente", 5), b = G.encodeBallot(E, "presidente", [opt("a")]);
@@ -69,7 +69,7 @@ test("server rejects a tampered ballot, a tampered r, a tampered proof, and a co
   assert.ok(G.verifyBallot(P, voter(0), s));
   assert.ok(!G.verifyBallot(P, voter(0), { ...s, ballot: G.encodeBallot(E, "presidente", [opt("b")]) }), "other ballot, same c");
   assert.ok(!G.verifyBallot(P, voter(0), { ...s, r: G.sHex(G.sOf(s.r) + 1n) }), "other r");
-  for (const at of [0, 32 * 5 + 3, 32 * 10, 32 * 14 + 1, 192 * 5 - 1]) {
+  for (const at of [0, 49 * 5 + 3, 49 * 10, 49 * 14 + 1, G.proofLength(5) - 1]) {
     const pr = G.unb64u(s.proof); pr[at] ^= 1;
     assert.ok(!G.verifyBallot(P, voter(0), { ...s, proof: G.b64u(pr) }), "proof byte " + at);
   }
@@ -146,12 +146,13 @@ test("individual verification: the voter recomputes c and finds it, and finds th
   assert.equal(G.verifyReceipt(P, voter(0), me.ballot, me.r, pub).codeFound, false);
 });
 test("encodings: canonical scalars, points and base64url only", () => {
-  const le = (k) => { const o = new Uint8Array(32); for (let i = 0; i < 32; i++) { o[i] = Number(k & 255n); k >>= 8n; } return o; };
-  assert.equal(G.scalarFromBytes(le(G.q - 1n)), G.q - 1n);
-  assert.throws(() => G.scalarFromBytes(le(G.q)), /non-canonical/);
-  assert.throws(() => G.sOf(G.hex(le(G.q + 5n))), /non-canonical/);
-  assert.equal(G.sHex(1n), "01" + "00".repeat(31), "little-endian");
-  assert.throws(() => G.pOf("01" + "00".repeat(31)));
+  const be = (k) => { const o = new Uint8Array(48); for (let i = 47; i >= 0; i--) { o[i] = Number(k & 255n); k >>= 8n; } return o; };
+  assert.equal(G.scalarFromBytes(be(G.q - 1n)), G.q - 1n);
+  assert.throws(() => G.scalarFromBytes(be(G.q)), /non-canonical/);
+  assert.throws(() => G.sOf(G.hex(be(G.q + 5n))), /non-canonical/);
+  assert.equal(G.sHex(1n), "00".repeat(47) + "01", "big-endian");
+  assert.throws(() => G.pOf("04" + "00".repeat(48)), /point/, "uncompressed or other prefixes are not accepted");
+  assert.throws(() => G.pOf("02" + "ff".repeat(48)), "not on the curve");
   assert.throws(() => G.unb64u("AB"), /base64url/); // non-zero unused bits
   assert.deepEqual(G.unb64u(G.b64u(new Uint8Array([1, 2, 3, 4]))), new Uint8Array([1, 2, 3, 4]));
   assert.deepEqual(G.lp("ab"), new Uint8Array([0, 0, 0, 2, 97, 98]));

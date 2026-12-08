@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright (C) 2026 Jeroen van de Graaf -->
-# Lucent Votação NG — spec (draft, LucentVote/NG/1)
+# Lucent Votação NG — spec (draft, LucentVote/NG/2)
 
 Newton–Girard (NG) check codes, **basic mode**, for an election: a fixed list of $N$ eligible voters, a voting period, and one or more **races** (offices or questions). Each race is its own NG instance. Reference code: `votacao-ng/ng.mjs` (JavaScript, also for the Worker); independent verifier: `tools/ng_verify.py` (Python, standard library only); vectors: `tests/fixtures/ng_vectors.json`.
 
@@ -27,14 +27,14 @@ The server can therefore read and leak votes, but it cannot change, add or drop 
 
 ## 2. Notation and encodings
 
-- Group $\mathbb{G}$: **ristretto255** (RFC 9496), prime order $q = 2^{252} + 27742317777372353535851937790883648493$, written additively.
-- **Point**: its canonical 32-byte ristretto255 encoding. Decoding MUST reject non-canonical encodings (RFC 9496 §4.3.1). In JSON: lowercase hex, 64 characters.
-- **Scalar**: an integer in $[0, q)$ as **32 bytes little-endian**. Decoding MUST reject values $\ge q$. In JSON: lowercase hex of those 32 bytes. (The current demo writes scalars big-endian; NG does not.)
+- Group $\mathbb{G}$: **NIST P-384** (FIPS 186-5, SEC 2), prime order $q$ (cofactor 1), written additively. NG/1 used ristretto255; NG/2 moved to P-384 in December 2026, after the NSA advisory of 2 December 2026 that keeps only P-384 and P-521 among elliptic curves.
+- **Point**: its compressed SEC1 encoding, 49 bytes: `02` or `03` (the parity of $y$) followed by $x$ as 48 bytes big-endian. Decoding MUST reject any other prefix, $x \ge p$, an $x$ with no point on the curve, and the identity (which has no encoding). In JSON: lowercase hex, 98 characters.
+- **Scalar**: an integer in $[0, q)$ as **48 bytes big-endian**. Decoding MUST reject values $\ge q$. In JSON: lowercase hex of those 48 bytes (96 characters).
 - `u32(n)`: 4 bytes, big-endian. `lp(x)` = `u32(len(x)) ‖ x`, where a string is its UTF-8 bytes.
-- `LE(b)`: the bytes $b$ read as a little-endian integer.
+- `BE(b)`: the bytes $b$ read as a big-endian integer.
 - Identifiers `election`, `race` and option ids: 1 to 64 characters from `A–Z a–z 0–9 _ -`.
 - Voter identifier `voter`: a UTF-8 string of 1 to 128 bytes, no control characters (U+0000–U+001F, U+007F–U+009F), no lone surrogates. In the page it will be the voter's fingerprint (as in LucentVote/1).
-- `V` = the ASCII string `LucentVote/NG/1`.
+- `V` = the ASCII string `LucentVote/NG/2`.
 - **Proof bytes** in JSON: base64url without padding (RFC 4648 §5); decoders MUST reject non-canonical base64url.
 
 ## 3. Parameters
@@ -42,17 +42,17 @@ The server can therefore read and leak votes, but it cannot change, add or drop 
 For a race, with $L$ one of `alpha`, `g`, `h`, `beta/0`, …, `beta/N` (decimal, no leading zeros):
 
 $$
-G(L) = \textsf{hash\_to\_ristretto255}\big(\mathrm{SHA\text{-}512}(\mathrm{lp}(V\|\texttt{/generator}) \,\|\, \mathrm{lp}(\mathit{election}) \,\|\, \mathrm{lp}(\mathit{race}) \,\|\, \mathrm{lp}(L))\big)
+G(L) = \textsf{hash\_to\_curve}\big(\mathrm{lp}(\mathit{election}) \,\|\, \mathrm{lp}(\mathit{race}) \,\|\, \mathrm{lp}(L)\big)
 $$
 
-where $\textsf{hash\_to\_ristretto255}$ maps 64 uniform bytes to a group element as in RFC 9496 §4.3.4 (two applications of the Elligator map, added). Then $\alpha = G(\texttt{alpha})$, $g = G(\texttt{g})$, $h = G(\texttt{h})$, $\beta_j = G(\texttt{beta/}j)$. Nobody knows a discrete-log relation between them; anyone can recompute them. An identity element would abort (probability negligible). The $\beta_j$ do not depend on $N$; a race uses $\beta_0, \dots, \beta_N$.
+where $\textsf{hash\_to\_curve}$ is the RFC 9380 suite `P384_XMD:SHA-384_SSWU_RO_` (expand\_message\_xmd with SHA-384, two field elements, simplified SWU with $Z = -12$, added) with DST = $V$`/generator-P384_XMD:SHA-384_SSWU_RO_`. Then $\alpha = G(\texttt{alpha})$, $g = G(\texttt{g})$, $h = G(\texttt{h})$, $\beta_j = G(\texttt{beta/}j)$. Nobody knows a discrete-log relation between them; anyone can recompute them. An identity element would abort (probability negligible). The $\beta_j$ do not depend on $N$; a race uses $\beta_0, \dots, \beta_N$.
 
 ## 4. Ballots
 
 A ballot is a **canonical JSON** string (UTF-8): keys sorted, no whitespace, strings with no control characters (so the only escapes are `\"` and `\\`):
 
 ```
-{"choices":[...],"election":"<election>","race":"<race>","version":"LucentVote/NG/1"}
+{"choices":[...],"election":"<election>","race":"<race>","version":"LucentVote/NG/2"}
 ```
 
 - `choices`: list in order of preference, at most 64 entries, no entry twice. Each entry is `{"option":"<option id>"}` or `{"write_in":"<text>"}` (1 to 256 bytes, no control characters, no leading or trailing whitespace; the voter's software MUST normalize it to Unicode NFC). Single choice = one entry; ranked ballot = several; **blank** = `[]`.
@@ -60,7 +60,7 @@ A ballot is a **canonical JSON** string (UTF-8): keys sorted, no whitespace, str
 - No salt: equal ballots are equal strings, and power sums handle repeated values.
 
 $$
-m = \mathrm{LE}\big(\mathrm{SHA\text{-}256}(\mathrm{lp}(V\|\texttt{/ballot}) \,\|\, \mathrm{lp}(\mathit{election}) \,\|\, \mathrm{lp}(\mathit{race}) \,\|\, \mathrm{lp}(\text{ballot}))\big) \bmod q .
+m = \mathrm{BE}\big(\mathrm{SHA\text{-}384}(\mathrm{lp}(V\|\texttt{/ballot}) \,\|\, \mathrm{lp}(\mathit{election}) \,\|\, \mathrm{lp}(\mathit{race}) \,\|\, \mathrm{lp}(\text{ballot}))\big) \bmod q .
 $$
 
 ## 5. Check code and proof of well-formedness
@@ -92,12 +92,12 @@ A_j = k_{x,j}\,g + k_{s,j}\,h, \qquad B_j = k_m\,C_{j-1} + k_{t,j}\,h, \qquad D 
 $$
 
 $$
-e = \mathrm{LE}\big(\mathrm{SHA\text{-}512}(\mathrm{lp}(V\|\texttt{/challenge}) \| \mathrm{lp}(\mathit{election}) \| \mathrm{lp}(\mathit{race}) \| \mathrm{lp}(\mathit{voter}) \| \mathrm{u32}(N) \| \alpha \| g \| h \| \beta_0 \| \dots \| \beta_N \| c \| C_1..C_N \| A_1..A_N \| B_2..B_N \| D)\big) \bmod q ,
+e = \mathrm{BE}\big(\mathrm{SHA\text{-}512}(\mathrm{lp}(V\|\texttt{/challenge}) \| \mathrm{lp}(\mathit{election}) \| \mathrm{lp}(\mathit{race}) \| \mathrm{lp}(\mathit{voter}) \| \mathrm{u32}(N) \| \alpha \| g \| h \| \beta_0 \| \dots \| \beta_N \| c \| C_1..C_N \| A_1..A_N \| B_2..B_N \| D)\big) \bmod q ,
 $$
 
-all points as 32-byte encodings; then $z_w = k_w + e\,w$ for every witness $w$.
+all points as 49-byte encodings; then $z_w = k_w + e\,w$ for every witness $w$.
 
-**Proof bytes** (exactly $192N$ bytes):
+**Proof bytes** (exactly $3N \cdot (49 + 48) = 291N$ bytes):
 
 ```
 C_1..C_N ‖ A_1..A_N ‖ B_2..B_N ‖ D ‖ z_m ‖ z_r ‖ z_x[2..N] ‖ z_s[1..N] ‖ z_t[2..N]
@@ -137,7 +137,7 @@ At closing, for each race, the server publishes the ballots sorted by their UTF-
 Public transcript (JSON):
 
 ```
-{ "protocol": "LucentVote/NG/1", "election": "...", "N": 300, "eligible": [voter, ...],
+{ "protocol": "LucentVote/NG/2", "election": "...", "N": 300, "eligible": [voter, ...],
   "races": [ { "race": "...", "codes": [ { "voter", "c", "proof" }, ... ],
                "tally": { "ballots": [ "...", ... ], "r_plus": "<scalar hex>" } }, ... ] }
 ```
@@ -165,7 +165,7 @@ The voter's device keeps (ballot, $r$) for each race (the *comprovante*). With i
 
 - **Everlasting privacy toward the public**: $c$ and the $C_j$ are perfectly hiding and the proof is zero-knowledge, so the board reveals nothing about who voted what beyond the published multiset, even to an unbounded adversary. This needs a private channel to the server; over the Internet, TLS (with post-quantum key exchange where available) is a practical substitute.
 - **Leaks**: who voted in which race, and when. Ballot length does not leak before the tally ($m$ and $c$ have fixed size).
-- **Size and cost** grow linearly in $N$ per ballot and quadratically per race. Measured in Node 22 on one core (`tests/tools/bench_ng.mjs`): proof $192N$ bytes (19 KB at $N = 100$, 94 KB at $N = 500$); build 0.5 s and server check 0.23 s per ballot at $N = 100$; public verification of a full race of 100 ballots 10 s, of 300 ballots 90 s (the Python verifier takes about the same). Equation (1) alone takes 0.2 s at $N = 300$.
+- **Size and cost** grow linearly in $N$ per ballot and quadratically per race. Measured in Node 22 (`tests/tools/bench_ng.mjs`), NG/2 on P-384: proof $291N$ bytes (28 KiB at $N = 100$); build 0.65 s and server check 0.3 s per ballot at $N = 100$; public verification of a full race of 100 ballots 12 s (NG/1 on ristretto255: proofs $192N$ bytes, 10 s). Equation (1) alone takes 0.1 s at $N = 100$.
 
 ## 11. Test vectors
 
@@ -181,7 +181,7 @@ Page `/votacao-ng/` (`votacao-ng/index.html`, `core.mjs`, `ng.mjs`, `verifica.mj
 | `#e=<election>&v=<s>` | voter | cast one ballot paper (one ballot per race voted in), keep the receipt |
 | `#e=<election>` | anyone | read and verify the board, download the *ata* |
 
-From the organizer secret `m` (32 bytes), with HMAC-SHA-256 and labels `LucentVote/NG/1/…`: the control token `t` (the server stores SHA-256(`t`)), the key `kr` that encrypts the private part of the roll (AES-GCM), and the voter secrets `s_i` (16 bytes). Voter id on the board: `f = first 16 bytes of SHA-256("LucentVote/NG/1/eleitor" ‖ s)`, hex.
+From the organizer secret `m` (32 bytes), with HMAC-SHA-256 and labels `LucentVote/NG/2/…`: the control token `t` (the server stores SHA-256(`t`)), the key `kr` that encrypts the private part of the roll (AES-GCM), and the voter secrets `s_i` (16 bytes). Voter id on the board: `f = first 16 bytes of SHA-256("LucentVote/NG/1/eleitor" ‖ s)`, hex.
 
 **Board.** An append-only list of events with the hash chain of LucentVote/1 (section 5 of spec/VOTACAO.md):
 
@@ -198,4 +198,4 @@ Every page verifies the whole board: the chain, the rules above, every proof (in
 
 **Server.** It checks each event before storing it (the same code as the pages). On a ballot paper it applies section 6 to every race and also checks that the choices follow the race's rules (single choice: at most one; write-ins only where allowed, at most one; a race with `blank: false` must appear on every ballot paper with at least one choice). It keeps (ballot, $r$) in a private SQLite table, never served; when it closes it publishes `apurada` and deletes that table in the same step. Deletion of everything as in spec/VOTACAO.md section 8, counted from the last event; an alarm closes the vote at `fim`.
 
-**Voter's device.** It builds the ballots, stores the receipt `{election, voter, races: [{race, ballot, r, c}]}` in local storage before sending, shows the check codes (first 40 bits, Crockford Base32), and offers it for download. After the tally it checks that every code is on the board next to the voter and every ballot is in the published list. $r$ exists only there and on the server until the tally.
+**Voter's device.** It builds the ballots, stores the receipt `{election, voter, races: [{race, ballot, r, c}]}` in local storage before sending, shows the check codes (first 40 bits of the $x$ coordinate, i.e. bytes 1–5 of the encoding, in Crockford Base32), and offers it for download. After the tally it checks that every code is on the board next to the voter and every ballot is in the published list. $r$ exists only there and on the server until the tally.

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (C) 2026 Jeroen van de Graaf
-"""tools/ng_verify.py: independent Python verifier for LucentVote/NG/1, against the JS test vectors."""
+"""tools/ng_verify.py: independent Python verifier for LucentVote/NG/2, against the JS test vectors."""
 import copy
 import json
 import os
@@ -17,23 +17,31 @@ with open(os.path.join(ROOT, "tests", "fixtures", "ng_vectors.json"), encoding="
     VEC = json.load(f)
 
 
-class Ristretto(unittest.TestCase):
-    def test_rfc9496_generator_multiples(self):
-        # RFC 9496 Appendix A.1: encodings of 0·B, 1·B, 2·B
-        B = V.decode(bytes.fromhex("e2f2ae0a6abc4e71a884a961c500515f58e30b6aa582dd8db6a65945e08d2d76"))
-        self.assertEqual(V.encode(V.IDENTITY).hex(), "00" * 32)
-        self.assertEqual(V.encode(V.mul(B, 2)).hex(), "6a493210f7499cd17fecb510ae0cea23a110e8d5b901f8acadd3095c73a3b919")
-        self.assertEqual(V.encode(V.add(B, B)), V.encode(V.double(B)))
-        self.assertTrue(V.equal(V.mul(B, V.q), V.IDENTITY))
-        self.assertTrue(V.equal(V.msm([B, V.double(B)], [3, 5]), V.mul(B, 13)))
+class P384(unittest.TestCase):
+    def test_curve_and_rfc9380(self):
+        G = (V.GX, V.GY, 1)
+        # SEC1 compressed encoding of the P-384 base point (FIPS 186-5 / SEC 2)
+        self.assertEqual(V.encode(G).hex(), "03" + "%096x" % V.GX)
+        self.assertTrue(V.equal(V.decode(V.encode(G)), G))
+        self.assertTrue(V.equal(V.mul(G, V.q), V.IDENTITY))
+        self.assertEqual(V.encode(V.add(G, G)), V.encode(V.double(G)))
+        self.assertTrue(V.equal(V.msm([G, V.double(G)], [3, 5]), V.mul(G, 13)))
+        # RFC 9380 J.3.1, P384_XMD:SHA-384_SSWU_RO_, msg = "" and "abc"
+        dst = b"QUUX-V01-CS02-with-P384_XMD:SHA-384_SSWU_RO_"
+        x, y = V.affine(V.hash_to_curve(b"", dst))
+        self.assertEqual("%096x" % x, "eb9fe1b4f4e14e7140803c1d99d0a93cd823d2b024040f9c067a8eca1f5a2eeac9ad604973527a356f3fa3aeff0e4d83")
+        self.assertEqual("%096x" % y, "0c21708cff382b7f4643c07b105c2eaec2cead93a917d825601e63c8f21f6abd9abc22c93c2bed6f235954b25048bb1a")
+        x, _ = V.affine(V.hash_to_curve(b"abc", dst))
+        self.assertEqual("%096x" % x, "e02fc1a5f44a7519419dd314e29863f30df55a514da2d655775a81d413003c4d4e7fd59af0826dfaad4200ac6f60abe1")
 
     def test_bad_encodings(self):
+        G = V.encode((V.GX, V.GY, 1))
         for b in [
-            (V.p).to_bytes(32, "little"),            # s = p, not canonical
-            (V.p + 2).to_bytes(32, "little"),        # s >= p
-            (1).to_bytes(32, "little"),              # s negative (odd)
-            b"\xff" * 32,
-            b"\x00" * 31,                            # wrong length
+            b"\x02" + V.p.to_bytes(48, "big"),      # x = p, not canonical
+            b"\x04" + G[1:],                        # wrong prefix
+            b"\x00" * 49,                           # no encoding for the identity
+            G[:48],                                  # wrong length
+            b"\x02" + (1).to_bytes(48, "big"),      # x = 1: no point on P-384 (x^3 - 3x + b is not a square)
         ]:
             with self.assertRaises(ValueError):
                 V.decode(b)
@@ -50,7 +58,7 @@ class Ristretto(unittest.TestCase):
                 self.assertEqual([V.encode(x).hex() for x in P.beta], g["beta"])
                 for s in d["submissions"]:
                     m = V.ballot_hash(tr["election"], d["race"], s["ballot"])
-                    self.assertEqual(m.to_bytes(32, "little").hex(), s["m"])
+                    self.assertEqual(m.to_bytes(48, "big").hex(), s["m"])
                     self.assertEqual(V.encode(V.check_code(P, m, V.scalar_from_hex(s["r"]))).hex(), s["c"])
 
     def test_python_prover_reproduces_js_bytes(self):
@@ -89,13 +97,13 @@ class Election(unittest.TestCase):
             raw[at] ^= 1
             import base64
             t["races"][cons]["codes"][0]["proof"] = base64.urlsafe_b64encode(bytes(raw)).decode().rstrip("=")
-        for at in (0, 32 * 5, 32 * 15 + 7, 192 * 5 - 1):
+        for at in (0, 49 * 5, 49 * 15 + 7, V.proof_length(5) - 1):
             rejects(lambda t: flip(t, at))
         rejects(lambda t: t["races"][cons]["codes"][0].update(voter="eleitor-005"))
         rejects(lambda t: t["races"][cons]["tally"]["ballots"].pop(0))
         rejects(lambda t: t.update(election="outra"))
         rejects(lambda t: t["races"][cons].update(race="presidente2"))
-        rejects(lambda t: t.update(protocol="LucentVote/NG/2"))
+        rejects(lambda t: t.update(protocol="LucentVote/NG/3"))
         # count above N: N lowered to the number of codes minus one (eligible list removed)
         rejects(lambda t: (t.pop("eligible"), t.update(N=2)))
 
