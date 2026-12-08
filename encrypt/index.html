@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lucent Encrypt · cifra com chave pública, clássica e pós-quântica</title>
-<meta name="description" content="Crie uma chave a partir de uma frase de 7 palavras, publique um link e receba mensagens que só você abre. Compare X25519, ML-KEM-768 (pós-quântico) e o híbrido X-Wing. Demonstração, sem servidor.">
+<meta name="description" content="Crie uma chave a partir de uma frase de 7 palavras, publique um link e receba mensagens que só você abre. Compare o pós-quântico ML-KEM-768 e o híbrido X-Wing (X25519 + ML-KEM-768). Demonstração, sem servidor.">
 <link rel="canonical" href="https://lucentcrypto.org/encrypt/">
 <link rel="alternate" hreflang="pt" href="https://lucentcrypto.org/encrypt/">
 <link rel="alternate" hreflang="en" href="https://lucentcrypto.org/en/encrypt/">
@@ -14,7 +14,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="LucentCrypto">
 <meta property="og:title" content="Lucent Encrypt · cifra clássica e pós-quântica">
-<meta property="og:description" content="Uma frase de 7 palavras vira a sua chave; um link público recebe mensagens que só você abre. Clássico, pós-quântico e híbrido, lado a lado.">
+<meta property="og:description" content="Uma frase de 7 palavras vira a sua chave; um link público recebe mensagens que só você abre. Pós-quântico e híbrido, lado a lado.">
 <meta property="og:url" content="https://lucentcrypto.org/encrypt/">
 <meta property="og:image" content="https://lucentcrypto.org/og/encrypt.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -276,7 +276,7 @@ footer { color: var(--muted); }
   <div>
     <div class="kicker"><a href="/">LucentCrypto</a> · demonstração</div>
     <h1>Lucent <span>Encrypt</span></h1>
-    <p class="lead">Uma frase de 7 palavras vira a sua chave. Você publica um link, e qualquer pessoa pode usá-lo para cifrar uma mensagem que só você abre, com a frase. Nada é guardado em lugar nenhum: tudo acontece nesta página. Três modos, lado a lado: o clássico (X25519), o pós-quântico (ML-KEM-768) e o híbrido dos dois (X-Wing).</p>
+    <p class="lead">Uma frase de 7 palavras vira a sua chave. Você publica um link, e qualquer pessoa pode usá-lo para cifrar uma mensagem que só você abre, com a frase. Nada é guardado em lugar nenhum: tudo acontece nesta página. Dois modos, lado a lado: o pós-quântico (ML-KEM-768) e o híbrido (X-Wing), que junta o ML-KEM-768 à curva X25519.</p>
   </div>
   <div class="row"><a class="theme" id="langBtn" href="/en/encrypt/" hreflang="en" lang="en">English</a><button class="theme" id="themeBtn" type="button"></button></div>
 </header>
@@ -329,7 +329,6 @@ footer { color: var(--muted); }
   <div class="radios" role="radiogroup" aria-label="Modo">
     <label><input type="radio" name="cMode" value="xwing" checked><b>Híbrido: X25519 + ML-KEM-768 (X-Wing), recomendado</b><small>Seguro enquanto qualquer um dos dois resistir, inclusive a um computador quântico.</small></label>
     <label><input type="radio" name="cMode" value="mlkem768"><b>Pós-quântico: ML-KEM-768</b><small>Padrão FIPS 203, de 2024. Feito para resistir a computadores quânticos.</small></label>
-    <label><input type="radio" name="cMode" value="x25519"><b>Clássico: X25519</b><small>Curto e muito estudado, mas um computador quântico do futuro poderia ler as mensagens de hoje.</small></label>
   </div>
   <div class="row"><button class="btn primary" id="cGo" type="button">Gerar meu link público</button><span class="small muted" id="cBusy" role="status"></span></div>
   <div class="msg bad" id="cErr" hidden role="alert"></div>
@@ -398,7 +397,7 @@ footer { color: var(--muted); }
   <summary><h2>O que esta demonstração garante, e o que não garante</h2></summary>
   <ul>
     <li><b>Só a frase abre.</b> Ninguém mais lê a mensagem, nem a LucentCrypto, que nunca vê nada: não há servidor.</li>
-    <li><b>Computadores quânticos:</b> no modo clássico, um computador quântico do futuro poderia ler as mensagens de hoje. O pós-quântico foi feito para resistir. O híbrido continua seguro enquanto qualquer um dos dois resistir.</li>
+    <li><b>Computadores quânticos e curvas enfraquecidas:</b> o modo clássico (só X25519) foi retirado em dezembro de 2026: um computador quântico do futuro poderia ler as mensagens, e a NSA recomendou trocar as curvas de 256 bits. Mensagens antigas nesse modo ainda abrem. O pós-quântico foi feito para resistir. O híbrido continua seguro enquanto qualquer um dos dois resistir.</li>
     <li><b>A frase é tudo.</b> Quem tem o link público pode tentar adivinhar a frase, para sempre e sem limite de tentativas. Por isso a página sorteia a frase (77 bits), e cada tentativa custa uma derivação lenta (Argon2id). Se preferir escrever a sua, o medidor estima quanto tempo levaria para adivinhá-la; uma frase famosa sem mudança é fraca.</li>
     <li><b>Remetente desconhecido.</b> Quem recebe não sabe quem cifrou. Não há assinaturas.</li>
     <li><b>Links podem ser falsificados.</b> Alguém pode publicar um link em nome de outra pessoa. A defesa é a impressão digital, conferida por outro meio.</li>
@@ -2508,6 +2507,8 @@ const LE = (() => {
   const { x25519, ml_kem768, ml_kem768_x25519: xwing, sha256, sha512, hmac, hkdf, argon2id, wordlist } = LELIB;
   const te = new TextEncoder(), VERSION = "LucentEncrypt/1";
   const MODES = ["x25519", "mlkem768", "xwing"], MODE_ID = { x25519: 1, mlkem768: 2, xwing: 3 };
+  // Since December 2026 new keys and new messages use only the post-quantum and hybrid modes; x25519 alone remains only to open old messages.
+  const OFFERED = ["mlkem768", "xwing"];
   const PK_LEN = { x25519: 32, mlkem768: 1184, xwing: 1216 }, CT_LEN = { x25519: 32, mlkem768: 1088, xwing: 1120 };
   const MAX_CHARS = 2000, MAX_BYTES = 6000, ID_MAX = 128, PHRASE_WORDS = 7;
   const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
@@ -2583,8 +2584,9 @@ const LE = (() => {
     if ([...text].length > MAX_CHARS || tb.length > MAX_BYTES) throw new Error("longa");
     return tb;
   }
-  async function encrypt(pubBytes, text) {
+  async function encrypt(pubBytes, text, { allowClassic = false } = {}) {
     const { mode, id, pk } = decodePublic(pubBytes), tb = checkText(text);
+    if (mode === "x25519" && !allowClassic) throw new Error("classico");
     let kemct, ss;
     if (mode === "x25519") { const e = rand(32), E = x25519.getPublicKey(e); ss = sha256(cat(te.encode(VERSION + "/x25519"), x25519.getSharedSecret(e, pk), E, pk)); kemct = E; }
     else { const r = (mode === "mlkem768" ? ml_kem768 : xwing).encapsulate(pk); kemct = r.cipherText; ss = r.sharedSecret; }
@@ -2614,7 +2616,7 @@ const LE = (() => {
     const il = te.encode(id || "MARIA SILVA").length;
     return Object.fromEntries(MODES.map((m) => [m, { pub: b64len(3 + il + PK_LEN[m]), msg: b64len(3 + il + 10 + CT_LEN[m] + Math.ceil((2 + textBytes) / 64) * 64 + 16) }]));
   };
-  return { VERSION, MODES, MAX_CHARS, MAX_BYTES, wordlist, parsePhrase, newPhrase, normFree, normId, master, keysFor, encodePublic, decodePublic, fingerprint, decodeMessage, encrypt, openWith, sizes, b64u, unb64u, crock };
+  return { VERSION, MODES, OFFERED, MAX_CHARS, MAX_BYTES, wordlist, parsePhrase, newPhrase, normFree, normId, master, keysFor, encodePublic, decodePublic, fingerprint, decodeMessage, encrypt, openWith, sizes, b64u, unb64u, crock };
 })();
 // ENCRYPT-CORE-END
 </script>
@@ -2667,8 +2669,8 @@ const LE = (() => {
   const cmpTable = (table, sz0, key, current) => {
     const pre = (BASE + (key === "pub" ? "#k=" : "#m=")).length; // o link inteiro, com o endereço
     const sz = Object.fromEntries(Object.entries(sz0).map(([m, v]) => [m, { ...v, [key]: v[key] + pre }]));
-    const max = Math.max(...Object.values(sz).map((x) => x[key]));
-    table.innerHTML = `<tr><th>Modo</th><th></th><th style="text-align:right">caracteres</th></tr>` + LE.MODES.slice().reverse().map((m) =>
+    const max = Math.max(...LE.OFFERED.map((m) => sz[m][key]));
+    table.innerHTML = `<tr><th>Modo</th><th></th><th style="text-align:right">caracteres</th></tr>` + LE.OFFERED.slice().reverse().map((m) =>
       `<tr class="${m === current ? "on" : ""}"><td>${MODE_SHORT[m]}</td><td style="width:45%"><div class="bar" style="width:${(100 * sz[m][key] / max).toFixed(1)}%"></div></td><td class="n">${sz[m][key].toLocaleString("pt-BR")}</td></tr>`).join("");
   };
   const chips = (box, parsed) => {
@@ -2786,6 +2788,7 @@ const LE = (() => {
     try {
       if (!m) throw new Error();
       const pub = LE.unb64u(m[1]), d = LE.decodePublic(pub);
+      if (d.mode === "x25519") { target = null; $("sTo").hidden = true; $("sPaste").hidden = false; err("sPubErr", "Este link público usa o modo clássico (X25519), que não é mais considerado seguro e foi retirado. Peça a " + d.id + " um link novo: o Lucent Encrypt agora só cria links nos modos híbrido e pós-quântico. Mensagens antigas continuam podendo ser abertas."); return false; }
       target = { pub, ...d };
       $("sWho").textContent = d.id; $("sMode").textContent = MODE_NAME[d.mode]; $("sFp").textContent = LE.fingerprint(pub);
       $("sPaste").hidden = true; $("sTo").hidden = false; $("sOut").hidden = true; err("sPubErr", ""); renderSendCmp();
@@ -2807,7 +2810,7 @@ const LE = (() => {
       $("sLink").textContent = link;
       shareRow($("sShare"), link, "Mensagem cifrada para " + target.id, "Mensagem cifrada para " + target.id + " (Lucent Encrypt). Abra o link e digite a sua frase:", "Mensagem cifrada");
       $("sOut").hidden = false;
-    } catch (e) { err("sErr", e.message === "vazia" ? "Escreva a mensagem." : e.message === "longa" ? "Mensagem longa demais: até " + LE.MAX_CHARS + " caracteres." : "Não foi possível cifrar: " + e.message); }
+    } catch (e) { err("sErr", e.message === "classico" ? "O modo clássico (X25519) foi retirado; peça um link novo ao destinatário." : e.message === "vazia" ? "Escreva a mensagem." : e.message === "longa" ? "Mensagem longa demais: até " + LE.MAX_CHARS + " caracteres." : "Não foi possível cifrar: " + e.message); }
   });
 
   // ================= Abrir =================

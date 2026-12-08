@@ -63,7 +63,7 @@ k     = Argon2id(password, salt, m = 65,536 KiB (64 MiB), t = 3, p = 1, length 3
 seed  = HMAC-SHA-256(k, "LucentEncrypt/1/" ‖ mode)        mode ∈ {"x25519", "mlkem768", "xwing"}
 ```
 
-- **x25519:** `sk = seed` (clamped as usual), `pk = X25519(sk, 9)`, 32 bytes.
+- **x25519:** `sk = seed` (clamped as usual), `pk = X25519(sk, 9)`, 32 bytes. **Withdrawn in December 2026:** the page no longer offers this mode for new keys and refuses to encrypt to an x25519 public link; it still opens old x25519 messages. Reason: the NSA advisory of 2 December 2026 asks to replace elliptic curves other than P-384 and P-521, after undisclosed findings that may weaken 256-bit curves. The hybrid mode keeps X25519, but stays secure through ML-KEM-768.
 - **mlkem768:** `(d, z) = SHA-512(seed)` split into two 32-byte halves; `(pk, sk) = ML-KEM-768.KeyGen_internal(d, z)` (FIPS 203). `pk` is 1,184 bytes.
 - **xwing:** `(pk, sk) = X-Wing.DeriveKeyPair(seed)` per draft-connolly-cfrg-xwing-kem (ML-KEM-768 + X25519). `pk` is 1,216 bytes.
 

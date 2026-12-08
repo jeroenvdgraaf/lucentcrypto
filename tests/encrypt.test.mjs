@@ -58,22 +58,23 @@ test("derivação reproduzível: mesma frase e identificador, mesma chave; outro
 test("cifrar e abrir nos três modos; frase errada e mensagem alterada distinguidas", async () => {
   const k = await LE.master(PHRASE, "MARIA SILVA"), kWrong = await LE.master("abacate abaixo abalar abater abduzir abelha abismo", "MARIA SILVA");
   for (const mode of LE.MODES) {
+    const opt = { allowClassic: mode === "x25519" }; // o modo clássico só para gerar mensagens antigas e conferir que ainda abrem
     const pub = LE.encodePublic(mode, "MARIA SILVA", LE.keysFor(k, mode).pk);
     assert.match(LE.fingerprint(pub), /^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){3}$/);
     const text = "Olá, Maria! Código da porta: 4711 · ação ✓";
-    const msg = await LE.encrypt(pub, text);
+    const msg = await LE.encrypt(pub, text, opt);
     assert.equal(await LE.openWith(k, msg), text, mode);
     await assert.rejects(LE.openWith(kWrong, msg), /frase/);
     const bad = msg.slice(); bad[bad.length - 5] ^= 1;
     await assert.rejects(LE.openWith(k, bad), /alterada/);
     const bad2 = msg.slice(); bad2[20 + 13] ^= 1; // dentro do KEM
     await assert.rejects(LE.openWith(k, bad2), /alterada/);
-    const enc2 = await LE.encrypt(pub, text); assert.notEqual(hex(enc2), hex(msg), "cifra aleatória");
+    const enc2 = await LE.encrypt(pub, text, opt); assert.notEqual(hex(enc2), hex(msg), "cifra aleatória");
   }
 });
 test("tamanhos: preenchimento até múltiplos de 64; limite de 2000 caracteres; tabela confere com o real", async () => {
   const k = await LE.master(PHRASE, "ANA");
-  for (const mode of LE.MODES) {
+  for (const mode of LE.OFFERED) {
     const pub = LE.encodePublic(mode, "ANA", LE.keysFor(k, mode).pk);
     const a = await LE.encrypt(pub, "x"), b = await LE.encrypt(pub, "x".repeat(60));
     assert.equal(a.length, b.length, "mesmo bloco de 64");
@@ -92,7 +93,7 @@ test("frase livre: normalizada, marcada no link (byte 2), chave diferente da de 
   // a mesma sequência de letras como frase livre e como frase de 7 palavras dá chaves diferentes
   assert.notEqual(hex(await LE.master(PHRASE, "MARIA SILVA", "free")), hex(await LE.master(PHRASE, "MARIA SILVA")));
   const kWrong = await LE.master(free + " x", "MARIA SILVA", "free");
-  for (const mode of LE.MODES) {
+  for (const mode of LE.OFFERED) {
     const pub = LE.encodePublic(mode, "MARIA SILVA", LE.keysFor(kF, mode).pk, "free");
     assert.equal(pub[0], 2);
     const d = LE.decodePublic(pub); assert.equal(d.kind, "free"); assert.equal(d.mode, mode);
@@ -107,4 +108,12 @@ test("frase livre: normalizada, marcada no link (byte 2), chave diferente da de 
   const old = LE.encodePublic("xwing", "ANA", LE.keysFor(await LE.master(PHRASE, "ANA"), "xwing").pk);
   assert.equal(old[0], 1); assert.equal(LE.decodePublic(old).kind, "words");
   assert.throws(() => LE.decodePublic(Uint8Array.from([3, 1, 1, 65, ...new Uint8Array(32)])), /formato/);
+});
+
+test("modo clássico retirado: só se oferece ML-KEM e X-Wing; cifrar para um link X25519 é recusado; mensagens antigas abrem", async () => {
+  assert.deepEqual(LE.OFFERED, ["mlkem768", "xwing"]);
+  const k = await LE.master(PHRASE, "ANA"), pub = LE.encodePublic("x25519", "ANA", LE.keysFor(k, "x25519").pk);
+  await assert.rejects(LE.encrypt(pub, "oi"), /classico/);
+  const old = await LE.encrypt(pub, "mensagem antiga", { allowClassic: true });
+  assert.equal(await LE.openWith(k, old), "mensagem antiga");
 });
