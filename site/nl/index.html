@@ -136,6 +136,12 @@ p { margin: 0; }
 .svc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 6px; align-content: start; }
 .svc h3 { font-size: 18px; }
 .svc p { color: var(--text); font-size: 15px; }
+.btn.pq { border-color: var(--accent); color: var(--accent); }
+.pqband { display: grid; grid-template-columns: 1fr auto; gap: 20px 32px; align-items: center; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); scroll-margin-top: 90px; }
+.pqband h3 { font-size: 22px; margin-bottom: 8px; }
+.pqband p { color: var(--text); max-width: 68ch; }
+.pqband .pqlang { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+@media (max-width: 720px) { .pqband { grid-template-columns: 1fr; } .pqband .btn { justify-self: start; } }
 
 /* laboratório */
 .labband { background: var(--lab); color: var(--lab-ink); }
@@ -250,7 +256,7 @@ footer { color: var(--muted); }
 .hero .mono, .sol .mono, .labhead .mono { font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .sol { border-top: 3px solid var(--c); box-shadow: 20px 20px 0 var(--shadow); }
 .sol h3 { font-weight: 400; }
-.svc, .card-contact { box-shadow: 12px 12px 0 var(--shadow); }
+.svc, .card-contact, .pqband { box-shadow: 12px 12px 0 var(--shadow); }
 .svc h3 { font-weight: 400; }
 .how { background: rgba(255, 255, 255, .55); }
 .labband { background: var(--lab); border-block: 1px solid var(--line); }
@@ -296,6 +302,7 @@ footer { background: transparent; }
     <div class="row">
       <a class="btn primary" href="#contato">Bespreek een project met ons</a>
       <a class="btn ghost" href="#solucoes">Bekijk de oplossingen</a>
+      <a class="btn ghost pq" href="#servicos">Post-quantum: cursussen en advies</a>
     </div>
   </section>
 
@@ -352,11 +359,19 @@ footer { background: transparent; }
   <section class="in services" id="servicos">
     <h2 class="sec">Specialistische diensten</h2>
     <p>Ruim veertig jaar onderzoek in cryptografie, beschikbaar voor uw project.</p>
+    <div class="pqband" id="pos-quantica">
+      <div>
+        <h3>Klaar voor post-quantumcryptografie?</h3>
+        <p>Overheden hebben deadlines gesteld om de huidige public-key-cryptografie te vervangen. Wij helpen u vinden waar uw systemen kwetsbare algoritmen gebruiken, de migratie te plannen en uw team voor te bereiden: advies, audits en cursussen, van een briefing van een halve dag tot een volledige cursus.</p>
+        <p class="pqlang">Cursussen in het Portugees of Engels.</p>
+      </div>
+      <a class="btn primary" href="#contato">Neem contact op</a>
+    </div>
     <div class="cards4">
       <div class="svc"><h3>Advies</h3><p>Ontwerp van systemen die controleerbaar moeten zijn en gegevensbescherming moeten respecteren.</p></div>
       <div class="svc"><h3>Beveiligingsreview</h3><p>Onafhankelijke analyse van cryptografische systemen en stemsystemen van derden.</p></div>
       <div class="svc"><h3>Technisch deskundige</h3><p>Deskundigenrapporten in zaken rond cryptografie, lotingen of elektronisch stemmen.</p></div>
-      <div class="svc"><h3>Training</h3><p>Cursussen en lezingen voor juridische, IT- en complianceteams.</p></div>
+      <div class="svc"><h3>Training</h3><p>Cursussen en lezingen voor juridische, IT- en complianceteams, ook over post-quantumcryptografie.</p></div>
     </div>
   </section>
 
