@@ -126,13 +126,24 @@ For each election the RA produces a roll and the client approves it. The roll is
 
 | PKI part | Here |
 |---|---|
-| Key pair | derived by the voter from their passphrase (Argon2id, then an HMAC label per key, as in LucentEncrypt), or a passkey |
+| Key pairs | derived by the voter from their passphrase (Argon2id, then an HMAC label per key, as in LucentEncrypt): an identity key and one election key per election (below) |
 | Registration authority | the RA, following the client's method policy |
-| Certificate | the roll entry, binding a member to a public key at a level |
+| Certificate | the roll entry, binding a member to an election public key at a level |
 | Transparency log | the frozen roll on the public board; each voter checks their own entry |
 | Revocation | replacing the entry before the roll is frozen |
 
-The confirmation that binds a key (section 2.5) MUST check the key's fingerprint with the member through a method of the required level: read aloud on a video call or in person, or included in the declaration the member signs with gov.br, which then binds the CPF to the key.
+**Two keys from one passphrase.** One run of Argon2id gives the master key; two cheap HMAC labels give:
+
+- the **identity key**, HMAC(master, "identity"), the same in every election. It is registered with the RA once, at the identity confirmation, and never appears on a public board;
+- an **election key**, HMAC(master, "election" ‖ election id), different in each election. Only this key appears on the board.
+
+**Registering the identity key.** The confirmation that binds it (section 2.5) MUST check its fingerprint with the member through a method of the required level: read aloud on a video call or in person, or included in the declaration the member signs with gov.br, which then binds the CPF to the key.
+
+**Binding an election key, with no new identity check.** For each election the member types the passphrase once; the device derives both keys, signs the election public key with the identity key, and sends it to the RA. The RA checks the signature against the registered identity key and puts the election key in that election's roll.
+
+**Unlinkability.** Boards of different elections show different keys, so the public cannot tell that the same member voted in both. Only the RA links them, through the identity key, which it keeps with the member's record.
+
+**A forgotten passphrase** means a new identity confirmation and a new identity key. To keep members using their passphrase, the RA MAY ask them to bind a key, or simply to confirm it, once a year. A passkey MAY replace the passphrase for members who prefer it, with the same two roles.
 
 **Authentication at voting time** is then a signature by the voter's key on their ballot paper (the tracking codes), which anyone can check against the roll. Neither the client nor LucentCrypto can vote in a member's name. Until voter keys exist, the personal voting link of the current version is used, later sent encrypted to the member's public link.
 
@@ -148,9 +159,8 @@ Not legal advice; to be reviewed by a lawyer specialised in the LGPD before the 
 
 ## 7. Open points
 
-1. Per-election keys or one long-term key per member: one key is registered once but links a member's participation across elections; per-election keys are unlinkable but need a new binding each time. A middle way: a long-term key that signs a fresh key per election.
-2. Who performs video and in-person checks: LucentCrypto operators, or staff of the client acting under the RA's procedures.
-3. Cloudflare's coverage of the ANPD standard contractual clauses.
-4. Choice of the PostgreSQL provider in São Paulo, and of the key service.
-5. WhatsApp: which official business API provider, and the cost per message.
-6. Retention of the CPF after a member leaves.
+1. Who performs video and in-person checks: LucentCrypto operators, or staff of the client acting under the RA's procedures.
+2. Cloudflare's coverage of the ANPD standard contractual clauses.
+3. Choice of the PostgreSQL provider in São Paulo, and of the key service.
+4. WhatsApp: which official business API provider, and the cost per message.
+5. Retention of the CPF after a member leaves.
