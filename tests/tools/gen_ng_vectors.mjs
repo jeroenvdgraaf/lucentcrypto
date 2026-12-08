@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Jeroen van de Graaf
-// Test vectors for LucentVote/NG/1 (spec/VOTACAO-NG.md), deterministic (testRng with fixed seeds).
+// Test vectors for LucentVote/NG/2 (spec/VOTACAO-NG.md), deterministic (testRng with fixed seeds).
 // Usage: node tests/tools/gen_ng_vectors.mjs [output]   (default: tests/fixtures/ng_vectors.json)
 // tests/ng.test.mjs regenerates them and checks that the file is unchanged; tests/test_ng_verify.py
 // checks them with the independent Python verifier.

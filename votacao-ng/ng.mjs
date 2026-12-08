@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Jeroen van de Graaf
 //
-// LucentVote/NG/1 (spec/VOTACAO-NG.md): Newton–Girard check codes, basic mode. No DOM, no network.
-// One NG instance per race of an election. Group: ristretto255 (additive notation, order q).
+// LucentVote/NG/2 (spec/VOTACAO-NG.md): Newton–Girard check codes, basic mode. No DOM, no network.
+// One NG instance per race of an election. Group: NIST P-384 (additive notation, prime order q, cofactor 1).
 //
 //   params(electionId, raceId, N)                    generators alpha, g, h, beta_0..beta_N (hash to group)
 //   encodeBallot(electionId, raceId, choices)        canonical ballot string for one race
@@ -13,12 +13,15 @@
 //   verifyRace(P, race) / verifyElection(transcript) universal verification
 //   verifyReceipt(P, voterId, ballot, r, race)       individual verification
 //
-// Encodings: points = 32-byte ristretto255 (hex in JSON), scalars = 32-byte little-endian (hex in JSON),
+// Encodings: points = 49-byte compressed SEC1 (hex in JSON; the identity is never valid), scalars = 48-byte big-endian (hex in JSON),
 // proofs = bytes (base64url without padding in JSON), lengths = 4-byte big-endian.
-import { RistrettoPoint as Pt, ed25519, sha256, sha512 } from "../votacao/vendor/noble.mjs";
+import { p384, p384_hasher, pippenger, sha384, sha512 } from "../votacao/vendor/p384.mjs";
+const Pt = p384.Point;
+const msm = (pts, sc) => pippenger(Pt, pts, sc);
 
-export const VERSION = "LucentVote/NG/1";
-export const q = ed25519.CURVE.n;
+export const VERSION = "LucentVote/NG/2";
+export const q = Pt.Fn.ORDER;
+const PB = 49, SB = 48; // bytes per point, per scalar
 export const MAX_N = 100000, MAX_CHOICES = 64, MAX_WRITE_IN = 256, MAX_VOTER_ID = 128;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const te = new TextEncoder(), td = new TextDecoder("utf-8", { fatal: true });
@@ -39,19 +42,19 @@ const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length
 export const u32 = (n) => { if (!Number.isInteger(n) || n < 0 || n > 0xffffffff) throw new Error("u32"); return new Uint8Array([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]); };
 const utf8 = (s) => (typeof s === "string" ? te.encode(s) : s);
 export const lp = (x) => { const b = utf8(x); return cat(u32(b.length), b); };
-const leInt = (b) => { let x = 0n; for (let i = b.length - 1; i >= 0; i--) x = (x << 8n) | BigInt(b[i]); return x; };
+const beInt = (b) => { let x = 0n; for (const v of b) x = (x << 8n) | BigInt(v); return x; };
 export const mod = (x) => ((x % q) + q) % q;
-export const scalarBytes = (k) => { let x = mod(k); const o = new Uint8Array(32); for (let i = 0; i < 32; i++) { o[i] = Number(x & 255n); x >>= 8n; } return o; };
-export const scalarFromBytes = (b) => { if (b.length !== 32) throw new Error("scalar"); const k = leInt(b); if (k >= q) throw new Error("non-canonical scalar"); return k; };
+export const scalarBytes = (k) => { let x = mod(k); const o = new Uint8Array(SB); for (let i = SB - 1; i >= 0; i--) { o[i] = Number(x & 255n); x >>= 8n; } return o; };
+export const scalarFromBytes = (b) => { if (b.length !== SB) throw new Error("scalar"); const k = beInt(b); if (k >= q) throw new Error("non-canonical scalar"); return k; };
 export const sHex = (k) => hex(scalarBytes(k));
-export const sOf = (h) => { if (!/^[0-9a-f]{64}$/.test(h || "")) throw new Error("scalar"); return scalarFromBytes(unhex(h)); };
-export const pHex = (p) => p.toHex();
-export const pOf = (h) => { if (!/^[0-9a-f]{64}$/.test(h || "")) throw new Error("point"); return Pt.fromHex(h); };
-const pBytes = (p) => p.toBytes();
-const pFromBytes = (b) => Pt.fromHex(hex(b));
-export const randScalar = () => mod(leInt(crypto.getRandomValues(new Uint8Array(64))));
+export const sOf = (h) => { if (!/^[0-9a-f]{96}$/.test(h || "")) throw new Error("scalar"); return scalarFromBytes(unhex(h)); };
+export const pHex = (p) => hex(p.toBytes(true));
+export const pOf = (h) => { if (!/^0[23][0-9a-f]{96}$/.test(h || "")) throw new Error("point"); return Pt.fromHex(h); };
+const pBytes = (p) => p.toBytes(true);
+const pFromBytes = (b) => pOf(hex(b));
+export const randScalar = () => mod(beInt(crypto.getRandomValues(new Uint8Array(64))));
 // Deterministic randomness for test vectors only: k-th scalar = SHA-512(lp(tag) ‖ lp(seed) ‖ u32(k)) mod q.
-export function testRng(seed) { let k = 0; return () => mod(leInt(sha512(cat(lp(VERSION + "/test-rng"), lp(seed), u32(k++))))); }
+export function testRng(seed) { let k = 0; return () => mod(beInt(sha512(cat(lp(VERSION + "/test-rng"), lp(seed), u32(k++))))); }
 
 // ---- identifiers
 const textOk = (s, max) => typeof s === "string" && s.length > 0 && !/[\u0000-\u001f\u007f-\u009f]/.test(s) && s.isWellFormed() && te.encode(s).length <= max;
@@ -59,9 +62,10 @@ export function checkId(s, what = "id") { if (typeof s !== "string" || !ID.test(
 export function checkVoterId(s) { if (!textOk(s, MAX_VOTER_ID)) throw new Error("invalid voter id"); return s; }
 
 // ---- generators (section 3 of the spec)
-// G(label) = hash_to_ristretto255(SHA-512(lp(VERSION/generator) ‖ lp(election) ‖ lp(race) ‖ lp(label))), RFC 9496 §4.3.4
+// G(label) = hash_to_curve(lp(election) ‖ lp(race) ‖ lp(label)), suite P384_XMD:SHA-384_SSWU_RO_ of RFC 9380,
+// with DST = "LucentVote/NG/2/generator-P384_XMD:SHA-384_SSWU_RO_"
 export function generator(electionId, raceId, label) {
-  const P = Pt.hashToCurve(sha512(cat(lp(VERSION + "/generator"), lp(electionId), lp(raceId), lp(label))));
+  const P = p384_hasher.hashToCurve(cat(lp(electionId), lp(raceId), lp(label)), { DST: VERSION + "/generator-P384_XMD:SHA-384_SSWU_RO_" });
   if (P.equals(ZERO)) throw new Error("identity generator");
   return P;
 }
@@ -73,7 +77,7 @@ export function params(electionId, raceId, N) {
   let base = PARAMS.get(key);
   if (!base) {
     base = { alpha: generator(electionId, raceId, "alpha"), g: generator(electionId, raceId, "g"), h: generator(electionId, raceId, "h"), beta: [] };
-    for (const k of ["alpha", "g", "h"]) base[k].ep.precompute(8); // fixed-base tables: about 4× faster multiplication
+    for (const k of ["alpha", "g", "h"]) base[k].precompute(8); // fixed-base tables: about 4× faster multiplication
     PARAMS.set(key, base); if (PARAMS.size > 64) PARAMS.delete(PARAMS.keys().next().value);
   }
   while (base.beta.length <= N) base.beta.push(generator(electionId, raceId, "beta/" + base.beta.length));
@@ -121,26 +125,26 @@ export function parseBallot(electionId, raceId, s) {
   return o;
 }
 // m = SHA-256(lp(VERSION/ballot) ‖ lp(election) ‖ lp(race) ‖ lp(ballot)) as a little-endian integer, mod q.
-export const ballotHash = (electionId, raceId, ballot) => mod(leInt(sha256(cat(lp(VERSION + "/ballot"), lp(electionId), lp(raceId), lp(ballot)))));
+export const ballotHash = (electionId, raceId, ballot) => mod(beInt(sha384(cat(lp(VERSION + "/ballot"), lp(electionId), lp(raceId), lp(ballot)))));
 export const powers = (m, N) => { const x = [1n]; for (let j = 1; j <= N; j++) x.push(mod(x[j - 1] * m)); return x; };
 // c = r·alpha + Σ_{j=0..N} m^j·beta_j
 export function checkCode(P, m, r) {
   const x = powers(m, P.N);
-  return Pt.msm([P.alpha, ...P.beta], [mod(r), ...x]); // public check: m and r are known to whoever calls this
+  return msm([P.alpha, ...P.beta], [mod(r), ...x]); // public check: m and r are known to whoever calls this
 }
 
 // ---- proof (section 5)
 function challenge(P, voterId, c, C, A, B, D) {
   const bytes = cat(lp(VERSION + "/challenge"), lp(P.electionId), lp(P.raceId), lp(voterId), u32(P.N), P.genBytes,
     pBytes(c), ...C.map(pBytes), ...A.map(pBytes), ...B.map(pBytes), pBytes(D));
-  return mod(leInt(sha512(bytes)));
+  return mod(beInt(sha512(bytes)));
 }
-export const proofLength = (N) => 192 * N;
+export const proofLength = (N) => 3 * N * (PB + SB);
 export function encodeProof(pr) { return cat(...pr.C.map(pBytes), ...pr.A.map(pBytes), ...pr.B.map(pBytes), pBytes(pr.D), ...pr.z.map(scalarBytes)); }
 export function decodeProof(N, b) {
   if (!(b instanceof Uint8Array) || b.length !== proofLength(N)) throw new Error("proof length");
-  let o = 0; const pt = () => { const p = pFromBytes(b.subarray(o, o + 32)); o += 32; return p; };
-  const sc = () => { const k = scalarFromBytes(b.subarray(o, o + 32)); o += 32; return k; };
+  let o = 0; const pt = () => { const p = pFromBytes(b.subarray(o, o + PB)); o += PB; return p; };
+  const sc = () => { const k = scalarFromBytes(b.subarray(o, o + SB)); o += SB; return k; };
   const C = Array.from({ length: N }, pt), A = Array.from({ length: N }, pt), B = Array.from({ length: N - 1 }, pt), D = pt();
   const z = Array.from({ length: 3 * N }, sc);
   return { C, A, B, D, z };
@@ -164,7 +168,7 @@ export function proveWitness(P, voterId, m, x, rng = randScalar) {
   const s = [null]; for (let j = 1; j <= N; j++) s.push(rng());
   const t = [null, null]; for (let j = 2; j <= N; j++) t.push(mod(s[j] - m * s[j - 1]));
   const C = []; for (let j = 1; j <= N; j++) C.push(mulS(P.g, x[j]).add(mulS(P.h, s[j])));
-  const c = mulS(P.alpha, r).add(Pt.msm(P.beta, x.map(mod)));
+  const c = mulS(P.alpha, r).add(msm(P.beta, x.map(mod)));
   // nonces, drawn in this order: k_m, k_r, k_x[2..N], k_s[1..N], k_t[2..N]
   const km = rng(), kr = rng(), kx = [null, km]; for (let j = 2; j <= N; j++) kx.push(rng());
   const ks = [null]; for (let j = 1; j <= N; j++) ks.push(rng());
@@ -172,7 +176,7 @@ export function proveWitness(P, voterId, m, x, rng = randScalar) {
   const A = [], B = [];
   for (let j = 1; j <= N; j++) A.push(mulS(P.g, kx[j]).add(mulS(P.h, ks[j])));
   for (let j = 2; j <= N; j++) B.push(mulU(C[j - 2], km).add(mulS(P.h, kt[j])));
-  const D = mulS(P.alpha, kr).add(Pt.msm(P.beta.slice(1), kx.slice(1)));
+  const D = mulS(P.alpha, kr).add(msm(P.beta.slice(1), kx.slice(1)));
   const e = challenge(P, voterId, c, C, A, B, D);
   const z = [mod(km + e * m), mod(kr + e * r)];
   for (let j = 2; j <= N; j++) z.push(mod(kx[j] + e * x[j]));
@@ -183,7 +187,7 @@ export function proveWitness(P, voterId, m, x, rng = randScalar) {
 
 // Batch verification: every relation of every proof, weighted by a random 128-bit scalar, in one
 // multi-scalar multiplication that must give the identity. A Map collects the coefficient of each point.
-const rand128 = () => leInt(crypto.getRandomValues(new Uint8Array(16))) | 1n;
+const rand128 = () => beInt(crypto.getRandomValues(new Uint8Array(16))) | 1n;
 function addTerms(acc, P, voterId, cHex, proofStr) {
   const N = P.N, c = pOf(cHex), { C, A, B, D, z } = decodeProof(N, unb64u(proofStr));
   const e = challenge(P, voterId, c, C, A, B, D);
@@ -205,7 +209,7 @@ function accIsZero(P, acc) {
   const pts = [P.alpha, P.g, P.h, ...P.beta, ...acc.pts], sc = [...acc.gen.map(mod), ...acc.sc];
   const keep = sc.map((k, i) => (k === 0n ? -1 : i)).filter((i) => i >= 0);
   if (!keep.length) return true;
-  return Pt.msm(keep.map((i) => pts[i]), keep.map((i) => sc[i])).equals(ZERO);
+  return msm(keep.map((i) => pts[i]), keep.map((i) => sc[i])).equals(ZERO);
 }
 export function verifyProofs(P, items) { // items: [{ voter, c, proof }]
   try {
@@ -262,7 +266,7 @@ export function verifyRace(P, race, eligible = null, { checkProofs = true } = {}
     if (ms.length === n) {
       const Ps = powerSums(P.N, ms);
       const lhs = codes.reduce((s, x) => s.add(pOf(x.c)), ZERO);
-      const rhs = Pt.msm([P.alpha, ...P.beta], [rp, ...Ps]);
+      const rhs = msm([P.alpha, ...P.beta], [rp, ...Ps]);
       if (!lhs.equals(rhs)) fail("the power-sum equation does not hold: the ballots do not match the check codes");
     }
   } catch (e) { fail(e.message); }

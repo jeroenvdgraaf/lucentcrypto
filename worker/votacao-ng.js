@@ -15,7 +15,7 @@
 import * as N from "../votacao-ng/core.mjs";
 
 const EID = N.EID;
-const MAX_BODY = 512 * 1024; // só nesta rota: uma cédula com várias disputas tem provas de 192·N bytes cada
+const MAX_BODY = 512 * 1024; // só nesta rota: uma cédula com várias disputas tem provas de 291·N bytes cada (P-384)
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
 const err = (msg, status = 400) => json({ error: msg }, status);
 const te = new TextEncoder();
