@@ -1,0 +1,156 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright (C) 2026 Jeroen van de Graaf -->
+# Registration Authority (draft, LucentRegistro/1)
+
+The Registration Authority (RA) answers one question for every election: **who may vote, and how sure are we of each person's identity?** It keeps the member data, contacts the members, confirms their identity by the methods the client chose, and hands each election a roll. It is part of the paid version of LucentVote, not of the demo.
+
+This spec fixes the data the RA keeps and who holds it. [TITULO.md](TITULO.md) remains the reference for the methods in detail (section 4, including the gov.br declaration in 4.1), the policy format (section 5), devices and election credentials (sections 3 and 6). Where the two conflict, this spec prevails; in particular, section 3 below replaces TITULO.md section 2 (a roll key held by the client's administrators, unlocked in campaign windows).
+
+Where this document says MUST, the behavior affects security or the protection of personal data.
+
+## 1. Roles
+
+| Role | Does |
+|---|---|
+| **Client** (union, association) | Supplies its member list, chooses the methods, approves the final roll, settles disputes about membership. Runs no IT. Under the LGPD the **controller**. |
+| **LucentCrypto** | Runs the whole RA: storage, contacting, confirmation, operators for video and in-person checks. Under the LGPD the **operator** (processor), with a data-processing agreement per client. |
+| **Member** | The person registered; becomes a voter. |
+| **RA operator** | A LucentCrypto employee or contractor who performs manual confirmations (video call, in person, letters), each with an individual login. |
+| **Voting system** | Receives the roll for an election (section 5). Has no access to the RA data. |
+
+Clients often lack qualified IT staff, so the RA does not depend on them for keys, servers or security.
+
+## 2. Data kept
+
+### 2.1 Identity (per member)
+
+| Field | Notes |
+|---|---|
+| Name | Full name, as in the client's records |
+| Nickname | How the person is called or shown; optional |
+| Member number | The client's own identifier; unique per client |
+| CPF | Needed to match gov.br and ICP-Brasil signatures (the certificate carries the CPF) |
+
+### 2.2 Contact (per member)
+
+| Field | Used by |
+|---|---|
+| E-mail address | `email` |
+| Cell phone number | `sms`, `whatsapp`, `call` |
+| Fixed phone number | `call` |
+| Postal address | `letter` |
+
+Every field is optional; a method can be used only for members who have the data it needs.
+
+### 2.3 Methods (enabled per client)
+
+| Method | Needs | Confirms | Level |
+|---|---|---|---|
+| `email` | e-mail | control of the inbox | 1 |
+| `sms` | cell | control of the number | 1 |
+| `whatsapp` | cell | control of the WhatsApp account | 1 |
+| `call` | cell or fixed | control of the line: an automated or operator call reads out a code | 1 |
+| `letter` | postal address | access to the address: a code sent by post | 2 |
+| `video` | a scheduled call | face matched against an identity document by an RA operator | 3 |
+| `office` | presence | the same, in person | 3 |
+| `signature` | CPF | a declaration signed with gov.br or an ICP-Brasil certificate (TITULO.md 4.1) | 3 |
+
+Two different level-1 methods together give level 2. Codes follow TITULO.md section 4: single use, short expiry, a limit on attempts, and a fixed message saying that nobody will ever ask for the code.
+
+### 2.4 Contact attempts (log, one entry per attempt)
+
+| Field | Example |
+|---|---|
+| Member | member number |
+| Date and time | 2026-12-08 15:54 |
+| Channel | `sms` |
+| Destination | the number or address actually used |
+| Purpose | invitation, confirmation, reminder, notice of a change |
+| Outcome | sent, delivered, failed, answered, no answer, code entered |
+| By | the system, or the RA operator's login |
+
+### 2.5 Identity confirmation (one record per member, with its history)
+
+| Field | Example |
+|---|---|
+| Status | pending, confirmed, rejected, revoked |
+| Method(s) used | `signature` |
+| Level | 1, 2 or 3 |
+| Date and time | when the status changed |
+| Confirmed by | the system, or the RA operator's login |
+| Evidence | code matched; hash of the signed declaration and the result of its checks; certificate serial number; reference of the video call |
+| Binds | the contact used, and, once voters have keys, the fingerprint of the member's public key (section 5) |
+| Approved by the client | for clients that approve each entry manually |
+
+### 2.6 Never kept
+
+Passphrases, private keys, codes after use, recordings of video calls (unless the member consents in writing), biometric images or templates, and any link between a voter and a choice.
+
+## 3. Custody and protection
+
+LucentCrypto holds the data and can read it; the protection is that only the RA can, only for a purpose, and every read is recorded.
+
+- **Separation from the voting system.** The RA has its own database and its own keys. The voting system receives only the roll (section 5). The system that holds ballots MUST NOT have access to names beyond the display chosen for the board, nor to CPFs or contacts.
+- **Field encryption.** CPF, contacts, postal address and evidence are encrypted field by field (AES-256-GCM) under data keys that are themselves wrapped by a master key kept in a key service separate from the database. A copy of the database alone is unreadable.
+- **Finding a member without decrypting.** A blind index (HMAC-SHA-256 under an index key) of each normalized CPF, e-mail and phone number, as in TITULO.md section 2.
+- **Access by role and purpose.** Sending a message decrypts one contact for that message; an RA operator sees the record of the member in front of them, not the list. Exports of the whole roll require a second person's approval.
+- **Access log.** Every decryption is logged with who, what, when and why. The log is append-only and the client can inspect the entries for its members.
+- **Transit.** TLS everywhere, with a post-quantum key exchange where supported.
+- **Retention.**
+
+| Data | Kept |
+|---|---|
+| Identity and contact | while the person is a member and the contract lasts |
+| Confirmation record and evidence | until the confirmation expires (for example four years) or is revoked |
+| Contact attempts | one year |
+| Access log | five years |
+| Signed declarations | encrypted; deleted when the confirmation expires |
+| Election data | 30 days after the tally; the *ata* one year |
+
+Deletion is recorded per member (what was deleted and when), without keeping the deleted data.
+
+## 4. Hosting and sub-operators
+
+- **Data at rest in Brazil.** The RA database runs with a PostgreSQL provider in the São Paulo region.
+- **Cloudflare** serves the site and carries requests; the RA data passes through it in transit. The voting system (ballots, board), which holds no RA data, can stay on Cloudflare.
+- **Sub-operators** each need a contract: the hosting provider, Cloudflare, and the e-mail, SMS, WhatsApp, telephony, postal and video-call providers.
+- **International transfers.** Any provider that processes the data abroad needs a transfer mechanism under Resolução CD/ANPD nº 19/2024, in practice the ANPD's standard contractual clauses. Cloudflare's data-processing addendum is built on the European clauses; whether it covers the ANPD clauses must be checked, or the clauses added as an addendum. Providers with servers in Brazil avoid the question.
+
+## 5. Output to elections: the roll and the mini-PKI
+
+For each election the RA produces a roll and the client approves it. The roll is published, frozen, on the election's public board.
+
+**An entry** holds: the display chosen by the client (name, nickname or a code), the confirmation level, and, once voters have keys, the member's public key.
+
+**The mini-PKI.** With keys, the RA works as a small public-key infrastructure:
+
+| PKI part | Here |
+|---|---|
+| Key pair | derived by the voter from their passphrase (Argon2id, then an HMAC label per key, as in LucentEncrypt), or a passkey |
+| Registration authority | the RA, following the client's method policy |
+| Certificate | the roll entry, binding a member to a public key at a level |
+| Transparency log | the frozen roll on the public board; each voter checks their own entry |
+| Revocation | replacing the entry before the roll is frozen |
+
+The confirmation that binds a key (section 2.5) MUST check the key's fingerprint with the member through a method of the required level: read aloud on a video call or in person, or included in the declaration the member signs with gov.br, which then binds the CPF to the key.
+
+**Authentication at voting time** is then a signature by the voter's key on their ballot paper (the tracking codes), which anyone can check against the roll. Neither the client nor LucentCrypto can vote in a member's name. Until voter keys exist, the personal voting link of the current version is used, later sent encrypted to the member's public link.
+
+## 6. Personal data (LGPD)
+
+Not legal advice; to be reviewed by a lawyer specialised in the LGPD before the first contract.
+
+- **Roles:** the client is the controller and LucentCrypto the operator, with a data-processing agreement (standard template) that lists the data, the purposes, the sub-operators, the retention and the security measures of section 3.
+- **Records:** a record of the processing operations and a data protection impact report (RIPD), since the data includes CPF and serves elections.
+- **Encarregado:** optional for an operator, but LucentCrypto appoints one.
+- **Incidents:** a response plan. Field encryption with separate keys is the measure that makes leaked data unintelligible.
+- **Rights of the member:** to see, correct and delete their data, through the client; deleting revokes the confirmation.
+
+## 7. Open points
+
+1. Per-election keys or one long-term key per member: one key is registered once but links a member's participation across elections; per-election keys are unlinkable but need a new binding each time. A middle way: a long-term key that signs a fresh key per election.
+2. Who performs video and in-person checks: LucentCrypto operators, or staff of the client acting under the RA's procedures.
+3. Cloudflare's coverage of the ANPD standard contractual clauses.
+4. Choice of the PostgreSQL provider in São Paulo, and of the key service.
+5. WhatsApp: which official business API provider, and the cost per message.
+6. Retention of the CPF after a member leaves.
