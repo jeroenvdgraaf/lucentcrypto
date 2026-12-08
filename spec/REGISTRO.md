@@ -12,10 +12,10 @@ Where this document says MUST, the behavior affects security or the protection o
 
 | Role | Does |
 |---|---|
-| **Client** (union, association) | Supplies its member list, chooses the methods, approves the final roll, settles disputes about membership. Runs no IT. Under the LGPD the **controller**. |
-| **LucentCrypto** | Runs the whole RA: storage, contacting, confirmation, operators for video and in-person checks. Under the LGPD the **operator** (processor), with a data-processing agreement per client. |
+| **Client** (union, association) | Supplies its member list, chooses the methods, approves the final roll, settles disputes about membership, and by default performs the video and in-person checks through its own staff. Runs no IT. Under the LGPD the **controller**. |
+| **LucentCrypto** | Runs the whole RA: storage, contacting and automatic confirmation; video and in-person checks only as a paid extra. Under the LGPD the **operator** (processor), with a data-processing agreement per client. |
 | **Member** | The person registered; becomes a voter. |
-| **RA operator** | A LucentCrypto employee or contractor who performs manual confirmations (video call, in person, letters), each with an individual login. |
+| **RA operator** | A person who performs manual confirmations (video call, in person), each with an individual login in the RA. By default a staff member of the client, following the RA's procedures; as a paid extra, a LucentCrypto employee or contractor. |
 | **Voting system** | Receives the roll for an election (section 5). Has no access to the RA data. |
 
 Clients often lack qualified IT staff, so the RA does not depend on them for keys, servers or security.
@@ -159,8 +159,7 @@ Not legal advice; to be reviewed by a lawyer specialised in the LGPD before the 
 
 ## 7. Open points
 
-1. Who performs video and in-person checks: LucentCrypto operators, or staff of the client acting under the RA's procedures.
-2. Cloudflare's coverage of the ANPD standard contractual clauses.
-3. Choice of the PostgreSQL provider in São Paulo, and of the key service.
-4. WhatsApp: which official business API provider, and the cost per message.
-5. Retention of the CPF after a member leaves.
+1. Cloudflare's coverage of the ANPD standard contractual clauses.
+2. Choice of the PostgreSQL provider in São Paulo, and of the key service.
+3. WhatsApp: which official business API provider, and the cost per message.
+4. Retention of the CPF after a member leaves.
