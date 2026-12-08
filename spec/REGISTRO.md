@@ -101,10 +101,11 @@ LucentCrypto holds the data and can read it; the protection is that only the RA 
 | Data | Kept |
 |---|---|
 | Identity and contact | while the person is a member and the contract lasts |
+| CPF | only to match signatures; deleted at once when the person stops being a member, together with any signed declaration |
 | Confirmation record and evidence | until the confirmation expires (for example four years) or is revoked |
 | Contact attempts | one year |
 | Access log | five years |
-| Signed declarations | encrypted; deleted when the confirmation expires |
+| Signed declarations | encrypted; deleted when the confirmation expires or the person stops being a member, whichever comes first |
 | Election data | 30 days after the tally; the *ata* one year |
 
 Deletion is recorded per member (what was deleted and when), without keeping the deleted data.
@@ -159,7 +160,11 @@ Not legal advice; to be reviewed by a lawyer specialised in the LGPD before the 
 
 ## 7. Open points
 
+Postponed until a first client:
+
 1. Cloudflare's coverage of the ANPD standard contractual clauses.
 2. Choice of the PostgreSQL provider in São Paulo, and of the key service.
-3. WhatsApp: which official business API provider, and the cost per message.
-4. Retention of the CPF after a member leaves.
+
+To study:
+
+3. WhatsApp: an official business account, which provider, and the cost per message.
