@@ -136,6 +136,12 @@ p { margin: 0; }
 .svc { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 6px; align-content: start; }
 .svc h3 { font-size: 18px; }
 .svc p { color: var(--text); font-size: 15px; }
+.btn.pq { border-color: var(--accent); color: var(--accent); }
+.pqband { display: grid; grid-template-columns: 1fr auto; gap: 20px 32px; align-items: center; padding: 28px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); scroll-margin-top: 90px; }
+.pqband h3 { font-size: 22px; margin-bottom: 8px; }
+.pqband p { color: var(--text); max-width: 68ch; }
+.pqband .pqlang { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+@media (max-width: 720px) { .pqband { grid-template-columns: 1fr; } .pqband .btn { justify-self: start; } }
 
 /* laboratório */
 .labband { background: var(--lab); color: var(--lab-ink); }
@@ -250,7 +256,7 @@ footer { color: var(--muted); }
 .hero .mono, .sol .mono, .labhead .mono { font: 700 .65rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
 .sol { border-top: 3px solid var(--c); box-shadow: 20px 20px 0 var(--shadow); }
 .sol h3 { font-weight: 400; }
-.svc, .card-contact { box-shadow: 12px 12px 0 var(--shadow); }
+.svc, .card-contact, .pqband { box-shadow: 12px 12px 0 var(--shadow); }
 .svc h3 { font-weight: 400; }
 .how { background: rgba(255, 255, 255, .55); }
 .labband { background: var(--lab); border-block: 1px solid var(--line); }
@@ -296,6 +302,7 @@ footer { background: transparent; }
     <div class="row">
       <a class="btn primary" href="#contato">Conversar sobre un proyecto</a>
       <a class="btn ghost" href="#solucoes">Ver las soluciones</a>
+      <a class="btn ghost pq" href="#servicos">Poscuántica: cursos y consultoría</a>
     </div>
   </section>
 
@@ -352,11 +359,19 @@ footer { background: transparent; }
   <section class="in services" id="servicos">
     <h2 class="sec">Servicios especializados</h2>
     <p>Más de cuatro décadas de investigación en criptografía, a disposición de su proyecto.</p>
+    <div class="pqband" id="pos-quantica">
+      <div>
+        <h3>¿Listo para la criptografía poscuántica?</h3>
+        <p>Los gobiernos ya fijaron plazos para reemplazar la criptografía de clave pública que se usa hoy. Le ayudamos a encontrar dónde sus sistemas usan algoritmos vulnerables, a planificar la migración y a preparar a su equipo: consultoría, auditoría y cursos, desde una presentación de medio día hasta un curso completo.</p>
+        <p class="pqlang">Cursos en portugués o inglés.</p>
+      </div>
+      <a class="btn primary" href="#contato">Contáctenos</a>
+    </div>
     <div class="cards4">
       <div class="svc"><h3>Consultoría</h3><p>Diseño de sistemas que deben ser auditables y respetar la protección de datos.</p></div>
       <div class="svc"><h3>Revisión de seguridad</h3><p>Análisis independiente de sistemas criptográficos y de votación de terceros.</p></div>
       <div class="svc"><h3>Peritaje técnico</h3><p>Dictámenes en procesos que involucran criptografía, sorteos o voto electrónico.</p></div>
-      <div class="svc"><h3>Formación</h3><p>Cursos y charlas para equipos jurídicos, de TI y de cumplimiento.</p></div>
+      <div class="svc"><h3>Formación</h3><p>Cursos y charlas para equipos jurídicos, de TI y de cumplimiento, también sobre criptografía poscuántica.</p></div>
     </div>
   </section>
 
