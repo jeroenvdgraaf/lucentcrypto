@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cédula do conselho fiscal por correio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#1f4e9a}a:hover{color:#163a73}
+</style>
+</helmet>
+<div style="width: 794px; height: 1123px; box-sizing: border-box; padding: 0 40px; background: #ffffff; color: #16181d; font-family: Inter, system-ui, sans-serif; display: flex">
+
+  <div style="width: 516px; flex-shrink: 0; box-sizing: border-box; padding: 36px 0 32px; display: flex; flex-direction: column">
+    <div style="height: 150px; box-sizing: border-box; padding-right: 20px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: {{accent}}">CÉDULA DE VOTAÇÃO POR CORREIO</div>
+      <div style="font-size: 26px; font-weight: 800; line-height: 1.15">Conselho Fiscal · [ORGANIZAÇÃO]</div>
+      <div style="font-size: 14px; color: #3d434d">Escolha <strong>até 4</strong> dos 12 candidatos · Envie até <strong>[DATA LIMITE]</strong></div>
+      <div style="margin-top: auto; align-self: flex-start; font-size: 11px; font-weight: 700; color: #ffffff; background: #9a4100; border-radius: 4px; padding: 3px 8px">DESTRUA ESTA PARTE DEPOIS DE MARCAR</div>
+    </div>
+    <div style="height: 40px; display: flex; align-items: flex-end; padding-bottom: 8px; box-sizing: border-box; font-size: 13px; color: #2b3038">
+      <div style="width: 270px">Candidatos, em ordem alfabética</div>
+      <div>Siga a seta até o quadrado</div>
+    </div>
+    <div style="display: flex">
+      <div style="width: 270px; flex-shrink: 0; display: flex; flex-direction: column">
+        <sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
+          <div style="height: 58px; box-sizing: border-box; display: flex; align-items: center; border-top: 1.5px solid #c9ced6">
+            <div style="font-size: 16px; font-weight: 600">{{row.name}}</div>
+          </div>
+        </sc-for>
+      </div>
+      <svg width="246" height="725" viewBox="0 0 246 725" fill="none" aria-hidden="true" style="display: block; border-top: 1.5px solid #c9ced6">
+        <path d="{{curves}}" stroke="#16181d" stroke-width="1.8" stroke-linejoin="round" fill="none"></path>
+        <path d="{{heads}}" fill="#16181d"></path>
+        <path d="{{dots}}" fill="#16181d"></path>
+      </svg>
+    </div>
+    <div style="margin-top: auto; padding-right: 20px; font-size: 12px; line-height: 1.5; color: #2b3038; display: flex; flex-direction: column; gap: 8px">
+      <div>Marque um X em até 4 quadrados. As setas mudam de cédula para cédula. Destrua esta parte depois de marcar.</div>
+      <div>Na parte enviada, escreva seu nome e número de inscrição e assine. Pelo código, o sistema sabe as setas desta cédula. Todas as cédulas são digitalizadas e apuradas juntas.</div>
+    </div>
+  </div>
+
+  <div style="position: relative; flex-grow: 1; box-sizing: border-box; border-left: 2px dashed #16181d; padding: 36px 0 32px 16px; display: flex; flex-direction: column">
+    <div style="position: absolute; left: -12px; top: 8px; background: #ffffff; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#16181d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(90deg)"><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.1 15.9"></path><path d="M14.5 14.5 20 20"></path><path d="M8.1 8.1 12 12"></path></svg></div>
+    <div style="height: 150px; display: flex; flex-direction: column; gap: 9px; font-size: 11px; color: #4a505a">
+      <div style="align-self: flex-start; font-size: 11px; font-weight: 700; color: #ffffff; background: {{accent}}; border-radius: 4px; padding: 3px 8px">ENVIE ESTA PARTE</div>
+      <div style="font-size: 10px; font-weight: 700; letter-spacing: 0.1em">IDENTIFICAÇÃO</div>
+      <div style="border-bottom: 1.5px solid #16181d; padding-bottom: 12px">Nome</div>
+      <div style="border-bottom: 1.5px solid #16181d; padding-bottom: 12px">Nº de inscrição</div>
+      <div style="border-bottom: 1.5px solid #16181d; padding-bottom: 14px">Assinatura</div>
+    </div>
+    <div style="height: 40px; display: flex; align-items: flex-end; padding-bottom: 8px; box-sizing: border-box; font-size: 13px; color: #2b3038">Até 4 marcas</div>
+    <div style="height: 29px"></div>
+    <sc-for list="{{rows}}" as="row" hint-placeholder-count="12">
+      <div style="height: 58px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; border-top: 1.5px solid #c9ced6">
+        <div style="width: 30px; height: 30px; border: 2.4px solid #16181d; border-radius: 4px"></div>
+        <div style="font-size: 13px; font-weight: 700; color: #4a505a">{{row.n}}</div>
+      </div>
+    </sc-for>
+    <div style="margin-top: auto; border-top: 1.5px solid #c9ced6; padding-top: 12px; display: flex; gap: 12px; align-items: center">
+      <div style="width: 64px; height: 64px; flex-shrink: 0; border: 1.5px dashed #4a505a; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #4a505a">[QR]</div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <div style="font-size: 11px; color: #4a505a">Código da cédula</div>
+        <div style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 18px; font-weight: 700">K7F2-9QX</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#1f4e9a","options":["#1f4e9a","#1d6b4f","#5b3a8f","#16181d"]},"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const perm = [7, 2, 10, 4, 12, 1, 9, 5, 11, 3, 8, 6];
+    const W = 246, H = 58, y = (k) => H / 2 + H * k;
+    const rows = perm.map((p, i) => ({ n: i + 1, name: '[CANDIDATO ' + String.fromCharCode(65 + i) + ']' }));
+    // Each arrow: horizontal, then vertical in a column, then horizontal again. The boxes sit half a row
+    // lower than the names, so an arrow leaving a row and one arriving next to it never share a line.
+    const R = 5, xe = W - 12, yIn = (k) => y(k) + H / 2;
+    // Arrows whose vertical stretches do not overlap share a column (greedy interval colouring).
+    const col = {}, colEnd = [];
+    perm.map((p, i) => ({ i: i, lo: Math.min(y(i), yIn(p - 1)), hi: Math.max(y(i), yIn(p - 1)) }))
+      .sort((a, b) => a.lo - b.lo)
+      .forEach((a) => {
+        let c = colEnd.findIndex((end) => end < a.lo);
+        if (c < 0) { c = colEnd.length; colEnd.push(0); }
+        colEnd[c] = a.hi; col[a.i] = c;
+      });
+    const step = (W - 40) / Math.max(1, colEnd.length - 1);
+    const lines = perm.map((p, i) => {
+      const y1 = y(i), y2 = yIn(p - 1);
+      const x = 20 + step * col[i], s = y2 > y1 ? 1 : -1;
+      const d = 'M 6 ' + y1 + ' H ' + (x - R) + ' Q ' + x + ' ' + y1 + ' ' + x + ' ' + (y1 + s * R) + ' V ' + (y2 - s * R) + ' Q ' + x + ' ' + y2 + ' ' + (x + R) + ' ' + y2 + ' H ' + xe;
+      return { y1: y1, d: d, head: 'M ' + (W - 2) + ' ' + y2 + ' L ' + (xe - 2) + ' ' + (y2 - 6) + ' L ' + (xe - 2) + ' ' + (y2 + 6) + ' Z' };
+    });
+    const dots = lines.map((l) => 'M 2 ' + l.y1 + ' a 4 4 0 1 0 8 0 a 4 4 0 1 0 -8 0').join(' ');
+    return { accent: this.props.accent ?? '#1f4e9a', rows: rows, curves: lines.map((l) => l.d).join(' '), heads: lines.map((l) => l.head).join(' '), dots: dots };
+  }
+}
+</script>
+</body>
+</html>

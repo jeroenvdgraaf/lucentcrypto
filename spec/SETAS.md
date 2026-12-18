@@ -42,7 +42,7 @@ ElGamal on ristretto255 (RFC 9496), the same group and library as `votacao/` and
 
 The code is printed; the encrypted arrows are **not**: they go into the **ballot manifest**, the list of `(code, c_1 … c_n)`, which MUST be published (or its hash, with the full list before the count) before the first ballot is handed out. A ballot with a code not in the manifest is invalid.
 
-**Layout** (A4, portrait; see the mockup):
+**Layout** (A4, portrait; see the mockup in `spec/mockups/setas/`):
 
 - **Left part, to destroy:** the names in the fixed order; the arrow strip. Each arrow runs horizontally from the middle of a name row, turns up or down in a vertical column, and runs horizontally into its box. Arrows whose vertical stretches do not overlap share a column. The boxes are offset half a row down from the names, so an arrow leaving a row never runs on the same line as one arriving beside it.
 - **A perforation** from the top edge to the bottom edge, about three quarters of the page width from the left.
